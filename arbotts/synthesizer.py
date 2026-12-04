@@ -226,10 +226,10 @@ class ArboTTS:
             return self.clone(text=text, reference=reference, speed=speed)
 
         spk_key = speaker.lower()
+        is_nina = self.tier in ("nina", "nina-int8")
         t0 = time.perf_counter()
 
-        # For studio personas (female: arba, sita, maya; male: bimo, dimas, danu)
-        if spk_key in ("arba", "sita", "maya", "bimo", "dimas", "danu"):
+        if not is_nina and spk_key in ("arba", "sita", "maya", "bimo", "dimas", "danu"):
             audio, sr = self._synthesize_neural_stream(text, lang=lang, speaker=spk_key, speed=speed)
             if audio is not None and len(audio) > 100:
                 recipe = self.profiles.get("speakers", {}).get(spk_key, {}).get("dsp_recipe", {})
@@ -271,8 +271,8 @@ class ArboTTS:
         elif max_val > 0.01:
             audio = audio * 0.95
 
-        # Apply speaker DSP recipe if defined
-        if spk_key in self.profiles.get("speakers", {}):
+        # Bypass speaker pitch-morphing for native 22.05 kHz Nina tiers
+        if not is_nina and spk_key in self.profiles.get("speakers", {}):
             recipe = self.profiles["speakers"][spk_key].get("dsp_recipe", {})
             if recipe:
                 audio, _ = morph_audio(audio, self.sampling_rate, recipe)

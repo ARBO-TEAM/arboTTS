@@ -1,4 +1,4 @@
-# ArboTTS (v2.5) 🎙️🇮🇩🇬🇧
+# ArboTTS (v2.6) 🎙️🇮🇩🇬🇧
 
 [English](README.md) | **Bahasa Indonesia**
 
@@ -13,7 +13,7 @@
 
 **ArboTTS** adalah mesin Text-to-Speech (TTS) bilingual (**Bahasa Indonesia & Bahasa Inggris**) ultra-ringan berbasis arsitektur **VITS**, **Kokoro**, **Paradee-8M**, serta **Piperlite C99 INT8** yang dioptimasi khusus untuk eksekusi CPU standalone dan mikrokontroler.
 
-Pada versi 2.5, ArboTTS menghadirkan **Tier MCU Bilingual INT8 (~1.55 MB, 22.05 kHz)** dengan kebutuhan memori 0 KB PSRAM pada ESP32-S3 (~184 KB SRAM internal), sintesis dwibahasa alami (Indonesia & Inggris) dengan auto-pacing cerdas (speed 1.25 untuk ritme Inggris alami, 1.0 untuk Indonesia), penguat volume aman +1.9 dB, serta **Tier Nano Paradee-8M INT8 (8.62 MB, 24 kHz)** untuk peramban WebAssembly & IoT, **Tier Kokoro ONNX 24 kHz** dengan voice pack Bahasa Indonesia (`id_arbo`, `id_arba`), **Zero-Shot Voice Cloning di CPU** dengan ToneColorConverter, **Sintesis Studio Multi-Persona Definisi Tinggi**, antarmuka interaktif **Web UI Studio** di browser, serta endpoint **REST API kompatibel OpenAI** dengan dukungan multi-tier engine.
+Pada versi 2.6, ArboTTS menghadirkan **Tier Nina 22.05 kHz** suara wanita asli Bahasa Indonesia dalam varian **FP32 (60.57 MB, val_mos 3.4751, 5-clip VO UTMOS 3.14)** dan **INT8 (18.43 MB, 5-clip VO UTMOS 2.94)** yang jernih tanpa distorsi pitch-morphing. Selain Nina, ArboTTS menyediakan **Tier MCU Bilingual INT8 (~1.55 MB, 22.05 kHz)** dengan kebutuhan memori 0 KB PSRAM pada ESP32-S3 (~184 KB SRAM internal), sintesis dwibahasa alami (Indonesia & Inggris) dengan auto-pacing cerdas (speed 1.25 untuk ritme Inggris alami, 1.0 untuk Indonesia), penguat volume aman +1.9 dB, serta **Tier Nano Paradee-8M INT8 (8.62 MB, 24 kHz)** untuk peramban WebAssembly & IoT, **Tier Kokoro ONNX 24 kHz** dengan voice pack Bahasa Indonesia (`id_arbo`, `id_arba`), **Zero-Shot Voice Cloning di CPU** dengan ToneColorConverter, **Sintesis Studio Multi-Persona Definisi Tinggi**, antarmuka interaktif **Web UI Studio** di browser, serta endpoint **REST API kompatibel OpenAI** dengan dukungan multi-tier engine.
 
 Didesain untuk kebutuhan produksi yang efisien, hemat daya, dan dapat berjalan mulus di laptop standar, mini PC, maupun server tanpa GPU.
 
@@ -46,6 +46,8 @@ ArboTTS menyediakan tingkatan model untuk menyeimbangkan ketepatan akustik denga
 
 | Tier | Berkas Model | Ukuran (ONNX/C99) | Parameter | Konfigurasi Arsitektur | Rata-rata Latensi CPU / RTF | Target Penggunaan |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 🌺 **Nina 22.05 kHz (FP32)** *(v2.6)* | `arbotts_v2_nina_fp32.onnx` | **60.57 MB** | **23.66 M** | VITS Native Indonesia (22.05 kHz, FP32, `val_mos 3.4751`, 5-clip VO UTMOS `3.14`) | ~100–140 ms (0.025x RTF) | Voiceover Bahasa Indonesia alami, desktop, server |
+| 🌺 **Nina 22.05 kHz (INT8)** *(v2.6)* | `arbotts_v2_nina_int8.onnx` | **18.43 MB** | **23.66 M** | VITS Native Indonesia (22.05 kHz, INT8 Quantized, `val_mos 3.4751`, 5-clip VO UTMOS `2.94`) | ~60–90 ms (0.015x RTF) | Deployment CPU ringan, server edge, aplikasi hemat RAM |
 | ⚡ **MCU / Bilingual** *(v2.5)* | `mcu_bilingual_arbo_kokoro_745k_q8.bin` | **1.55 MB** | **1.56 M** | Distilled Kokoro + Arbo Student + Piperlite iSTFT (22.05 kHz, C99 INT8) | ~30–45 ms (0.015x RTF) | Mikrokontroler (ESP32-S3 zero PSRAM), IoT, perangkat edge tertanam |
 | 🪶 **Nano / Paradee** *(v2.4)* | `arbo_paradee_8m.onnx` | **8.62 MB** | **8.08 M** | Distilled Albert + iSTFTNet (24 kHz, INT8 Quantized) | ~40–50 ms (0.04x RTF, 24x realtime) | Ultra-kompak, IoT, perangkat edge, standalone tanpa dependency |
 | 🌸 **Kokoro ONNX** *(v2.3)* | `model_quantized.onnx` | **~88 MB** | **82 M** | StyleTTS 2 + iSTFTNet (24 kHz, INT8 Quantized) | ~400 ms (0.05x RTF) | Kualitas studio 24 kHz, zero aksen bule & Voice Cloning instan |
@@ -62,6 +64,9 @@ Anda dapat langsung mendengarkan contoh audio hasil sintesis di bawah ini:
 
 | Bahasa | Konteks | Teks Kalimat | Pemutar Audio & Tautan |
 | :--- | :--- | :--- | :--- |
+| 🇮🇩 **ID** | **Nina 22.05 kHz FP32 (Sampel VO 01)** | *Suara Wanita Native Indonesia (60.57 MB FP32, VO UTMOS 3.14)* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_22k_fp32_vo01.wav"></audio><br>[🔊 Putar WAV](examples/audio/id_nina_22k_fp32_vo01.wav) |
+| 🇮🇩 **ID** | **Nina 22.05 kHz FP32 (Sampel VO 05)** | *Suara Wanita Native Indonesia (60.57 MB FP32, VO UTMOS 3.14)* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_22k_fp32_vo05.wav"></audio><br>[🔊 Putar WAV](examples/audio/id_nina_22k_fp32_vo05.wav) |
+| 🇮🇩 **ID** | **Nina 22.05 kHz INT8 (Sampel VO 05)** | *Suara Wanita Native Indonesia (18.43 MB INT8, VO UTMOS 2.94)* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_22k_int8_vo05.wav"></audio><br>[🔊 Putar WAV](examples/audio/id_nina_22k_int8_vo05.wav) |
 | 🇮🇩 **ID** | **Sapaan Pagi (Penyiar Berita)** | *"Halo, selamat pagi, Indonesia. Awali hari Seninmu dengan penuh ceria!"* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_halo_pagi.wav"></audio><br>[🔊 Putar WAV](examples/audio/id_halo_pagi.wav) |
 | 🇮🇩 **ID** | **Berita Formal** | *"Harga beras medium di pasar tradisional mencapai empat belas ribu rupiah per kilogram hari ini."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_berita_pasar.wav"></audio><br>[🔊 Putar WAV](examples/audio/id_berita_pasar.wav) |
 | 🇬🇧 **EN** | **Sapaan Bahasa Inggris** | *"Good morning, and welcome to ArboTTS. Have a wonderful and productive day!"* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/en_good_morning.wav"></audio><br>[🔊 Putar WAV](examples/audio/en_good_morning.wav) |
@@ -128,9 +133,26 @@ Sintesis suara alami dalam Bahasa Indonesia atau Bahasa Inggris hanya dengan beb
 ```python
 from arbotts import ArboTTS
 
-# Inisialisasi synthesizer (Tingkat Standard default, atau opsi tier="small")
+# Inisialisasi synthesizer (Tingkat Standard default, atau opsi tier="nina" / "nina-int8" / "small")
 tts_standard = ArboTTS(tier="standard")  # 60.57 MB - Full Fidelity Studio
 tts_small = ArboTTS(tier="small")        # 31.29 MB - Distilled Sangat Cepat
+
+# 🌺 Tier Nina 22.05 kHz (v2.6): Suara Wanita Native Indonesia (FP32 60.57 MB / INT8 18.43 MB)
+tts_nina = ArboTTS(tier="nina")
+tts_nina.speak(
+    text="Halo, selamat pagi! Ini adalah suara Nina dua puluh dua kilohertz dari ArboTTS.",
+    output_file="nina_fp32.wav",
+    lang="id",
+    speed=1.0,
+)
+
+tts_nina_int8 = ArboTTS(tier="nina-int8")
+tts_nina_int8.speak(
+    text="Versi kuantisasi delapan bit ini ringan dan tetap jernih di CPU standar.",
+    output_file="nina_int8.wav",
+    lang="id",
+    speed=1.0,
+)
 
 # 🇮🇩 Sintesis Bahasa Indonesia dengan persona utama
 tts_standard.speak(
@@ -202,6 +224,10 @@ Setelah terinstal, perintah `arbotts` dapat langsung dipanggil dari terminal / C
 ```bash
 # 🇮🇩 Sintesis Bahasa Indonesia dengan Standard tier (default)
 arbotts "Halo, selamat datang di ArboTTS!" -o halo_id.wav -l id
+
+# 🌺 Sintesis suara wanita native Indonesia dengan Tier Nina 22.05 kHz (FP32 / INT8)
+arbotts "Halo, ini suara Nina dua puluh dua kilohertz ArboTTS." --tier nina -s 1.0 -o nina_fp32.wav
+arbotts "Halo, ini suara Nina versi ringan delapan belas megabita." --tier nina-int8 -s 1.0 -o nina_int8.wav
 
 # 🪶 Sintesis ultra-kompak dengan Nano tier (Paradee-8M ~8.6 MB INT8)
 arbotts "Halo, ini suara Paradee delapan megabita ArboTTS." --tier nano -o nano_out.wav
