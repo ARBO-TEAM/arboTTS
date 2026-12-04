@@ -92,9 +92,9 @@ def test_nina_configs_valid_and_loadable(config_name):
 
 def test_nina_audio_samples_present():
     samples = [
-        "id_nina_22k_fp32_vo01.wav",
-        "id_nina_22k_fp32_vo05.wav",
-        "id_nina_22k_int8_vo05.wav",
+        "id_nina_22k_fp32_greeting.wav",
+        "id_nina_22k_fp32_news.wav",
+        "id_nina_22k_int8_summary.wav",
     ]
     for name in samples:
         p = REPO_ROOT / "examples" / "audio" / name
