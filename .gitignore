@@ -40,6 +40,7 @@ dataset/user_clips/
 *.onnx
 *.onnx.json
 !arbotts_v2_nina_*.onnx.json
+!arbotts_v2_omar_*.onnx.json
 !arbotts/models/*.onnx
 !arbotts/models/*.json
 !arbotts/models/*.bin
