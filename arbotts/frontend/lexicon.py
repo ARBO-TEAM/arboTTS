@@ -19,6 +19,14 @@ OPEN_E_EXCEPTIONS = frozenset([
     "mode", "ide", "tape", "toge", "onde", "bemo", "sate-sate", "tempe-tempe"
 ])
 
+_ENGLISH_SILENT_E_WORDS = frozenset([
+    "website", "invoice", "code", "commerce", "e-commerce",
+    "update", "upgrade", "template", "feature", "release",
+    "service", "mobile", "online", "offline", "workspace",
+    "cache", "share", "slide", "file", "page", "type",
+    "drive", "scale", "safe",
+])
+
 # Native root words and common derivations whose 'e' is pepet /ə/
 # espeak-ng defaults to stressed open /ɛ/ on these words
 PEPET_ROOTS = frozenset([
@@ -173,7 +181,10 @@ def resolve_indonesian_phonemes(word: str, phoneme: str) -> str:
 
     # Rule 1: Words ending in open 'e' (sate, tempe, sore, kafe, etc.)
     # In Indonesian phonology, open word-final 'e' is always taling /e/, never schwa /ə/.
-    if (w_clean != "ke" and w_clean.endswith("e") and len(w_clean) >= 3) or w_clean in OPEN_E_EXCEPTIONS:
+    if w_clean not in _ENGLISH_SILENT_E_WORDS and (
+        (w_clean != "ke" and w_clean.endswith("e") and len(w_clean) >= 3)
+        or w_clean in OPEN_E_EXCEPTIONS
+    ):
         p = re.sub(r"ə([.,!?;:\'\"\)\]]*)$", r"e\1", p)
 
     # Rule 2: Root or derived word is a known pepet word

@@ -119,17 +119,14 @@ def text_to_phoneme_ids(text: str, table: PhonemeTable, lang: str = "id") -> np.
 
     voice = LANG_TO_ESPEAK.get(lang.lower(), table.espeak_voice)
     if lang.lower() in ("id", "indonesia", "indonesian"):
+        raw_phon = _FRONTEND.phonemize(clean, voice)
         words = clean.split()
-        if words:
-            backend = _FRONTEND._get_backend(voice)
-            raw_phs = backend.phonemize(words, strip=False)
-            fixed_phs = [
-                resolve_indonesian_phonemes(w, ph.strip())
-                for w, ph in zip(words, raw_phs)
-            ]
-            raw_phon = " ".join(fixed_phs)
-        else:
-            raw_phon = _FRONTEND.phonemize(clean, voice)
+        phon_words = raw_phon.split()
+        if words and len(words) == len(phon_words):
+            raw_phon = " ".join(
+                resolve_indonesian_phonemes(w, ph)
+                for w, ph in zip(words, phon_words)
+            )
     else:
         raw_phon = _FRONTEND.phonemize(clean, voice)
     phonemes = list(unicodedata.normalize("NFD", raw_phon))

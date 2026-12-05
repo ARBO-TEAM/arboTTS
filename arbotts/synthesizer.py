@@ -29,31 +29,44 @@ from arbotts.frontend.normalizer import normalize_id_text
 from arbotts.morpher import load_profiles, morph_audio
 
 _NATIVE_22K_TIERS = ("nina", "nina-int8", "omar", "omar-int8")
-_NATIVE_22K_PAUSE_SEC = 0.280
+_NATIVE_22K_CLAUSE_PAUSE_SEC = 0.140
+_NATIVE_22K_SENTENCE_PAUSE_SEC = 0.300
 _NATIVE_22K_PEAK_TARGET = 0.85
 
 
-def split_sentences(text: str, max_words: int = 18) -> list[str]:
-    """Split text into sentence and clause chunks bounded by max_words."""
+def _split_chunks_with_pauses(text: str, max_words: int = 18) -> list[tuple[str, float]]:
+    """Split text into (chunk_text, pause_after_sec) pairs bounded by max_words."""
     cleaned = text.strip()
     if not cleaned:
         return []
 
     raw_sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", cleaned) if s.strip()]
-    chunks: list[str] = []
+    chunks: list[tuple[str, float]] = []
     for sentence in raw_sentences:
         if len(sentence.split()) <= max_words:
-            chunks.append(sentence)
+            chunks.append((sentence, _NATIVE_22K_SENTENCE_PAUSE_SEC))
             continue
         clauses = [c.strip() for c in re.split(r"(?<=[,;:])\s+", sentence) if c.strip()]
-        for clause in clauses:
+        for c_idx, clause in enumerate(clauses):
+            end_pause = (
+                _NATIVE_22K_SENTENCE_PAUSE_SEC
+                if c_idx == len(clauses) - 1
+                else _NATIVE_22K_CLAUSE_PAUSE_SEC
+            )
             words = clause.split()
             if len(words) <= max_words:
-                chunks.append(clause)
+                chunks.append((clause, end_pause))
             else:
-                for i in range(0, len(words), max_words):
-                    chunks.append(" ".join(words[i : i + max_words]))
+                slices = [words[i : i + max_words] for i in range(0, len(words), max_words)]
+                for s_idx, sl in enumerate(slices):
+                    sl_pause = end_pause if s_idx == len(slices) - 1 else _NATIVE_22K_CLAUSE_PAUSE_SEC
+                    chunks.append((" ".join(sl), sl_pause))
     return chunks
+
+
+def split_sentences(text: str, max_words: int = 18) -> list[str]:
+    """Split text into sentence and clause chunks bounded by max_words."""
+    return [chunk for chunk, _ in _split_chunks_with_pauses(text, max_words=max_words)]
 
 
 def _trim_near_silence(
@@ -85,6 +98,28 @@ def _apply_cosine_fade(audio: np.ndarray, sr: int, fade_ms: float = 5.0) -> np.n
     out[:n_fade] *= ramp
     out[-n_fade:] *= ramp[::-1]
     return out
+
+
+def _clean_studio_audio_22k(audio: np.ndarray, sr: int) -> np.ndarray:
+    """Apply studio mastering cleanup: DC removal, 65 Hz highpass, and 3.5 kHz presence shelf."""
+    if audio.size == 0:
+        return audio
+    cleaned = audio.astype(np.float32, copy=True)
+    cleaned -= float(np.mean(cleaned))
+    if len(cleaned) > 32:
+        try:
+            from scipy.signal import butter, sosfiltfilt
+
+            nyq = 0.5 * sr
+            if 65.0 < nyq:
+                sos_hp = butter(2, 65.0 / nyq, btype="highpass", output="sos")
+                cleaned = sosfiltfilt(sos_hp, cleaned)
+            if 3500.0 < nyq:
+                sos_hi = butter(1, 3500.0 / nyq, btype="highpass", output="sos")
+                cleaned = cleaned + 0.10 * sosfiltfilt(sos_hi, cleaned)
+        except ImportError:
+            pass
+    return cleaned.astype(np.float32, copy=False)
 
 
 class ArboTTS:
@@ -260,11 +295,16 @@ class ArboTTS:
             Required only when tier='studio_clone'.
         """
         is_native_22k = self.tier in _NATIVE_22K_TIERS
+        is_nina_tier = self.tier in ("nina", "nina-int8")
         resolved_speed = 1.0 if (speed is None and is_native_22k) else (0.85 if speed is None else speed)
-        resolved_noise_scale = (
-            0.50 if (noise_scale is None and is_native_22k) else (0.667 if noise_scale is None else noise_scale)
-        )
-        resolved_noise_w = 0.70 if (noise_w is None and is_native_22k) else (0.80 if noise_w is None else noise_w)
+        if noise_scale is None:
+            resolved_noise_scale = (0.45 if is_nina_tier else 0.50) if is_native_22k else 0.667
+        else:
+            resolved_noise_scale = noise_scale
+        if noise_w is None:
+            resolved_noise_w = (0.65 if is_nina_tier else 0.70) if is_native_22k else 0.80
+        else:
+            resolved_noise_w = noise_w
 
         if self.tier in ("mcu", "bilingual", "micro"):
             if self._mcu is None:
@@ -339,24 +379,27 @@ class ArboTTS:
 
         if is_native_22k:
             synth_text = normalize_id_text(text) if lang.lower().startswith("id") else text
-            chunks = split_sentences(synth_text, max_words=18) or [synth_text]
+            chunk_pairs = _split_chunks_with_pauses(synth_text, max_words=18) or [
+                (synth_text, _NATIVE_22K_SENTENCE_PAUSE_SEC)
+            ]
             processed: list[np.ndarray] = []
-            for chunk in chunks:
+            for chunk, _ in chunk_pairs:
                 raw_chunk = _run_vits_chunk(chunk)
-                trimmed = _trim_near_silence(raw_chunk, self.sampling_rate, threshold_db=-45.0, margin_ms=30.0)
-                processed.append(_apply_cosine_fade(trimmed, self.sampling_rate, fade_ms=5.0))
+                trimmed = _trim_near_silence(raw_chunk, self.sampling_rate, threshold_db=-55.0, margin_ms=45.0)
+                processed.append(_apply_cosine_fade(trimmed, self.sampling_rate, fade_ms=8.0))
 
             if len(processed) == 1:
                 audio = processed[0]
             else:
-                pause = np.zeros(int(round(self.sampling_rate * _NATIVE_22K_PAUSE_SEC)), dtype=np.float32)
                 stitched: list[np.ndarray] = []
                 for idx, chunk_audio in enumerate(processed):
-                    if idx > 0:
-                        stitched.append(pause)
                     stitched.append(chunk_audio)
+                    if idx < len(processed) - 1:
+                        pause_sec = chunk_pairs[idx][1]
+                        stitched.append(np.zeros(int(round(self.sampling_rate * pause_sec)), dtype=np.float32))
                 audio = np.concatenate(stitched)
 
+            audio = _clean_studio_audio_22k(audio, self.sampling_rate)
             max_val = float(np.abs(audio).max()) if audio.size > 0 else 0.0
             if max_val > 1e-6:
                 audio = (audio / max_val) * _NATIVE_22K_PEAK_TARGET

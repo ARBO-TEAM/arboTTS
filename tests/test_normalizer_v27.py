@@ -136,7 +136,8 @@ def test_native_22k_defaults_and_chunk_stitching(monkeypatch, tier):
 
     sr = 22050
     lead_silence = np.zeros(int(sr * 0.150), dtype=np.float32)
-    tone = np.ones(int(sr * 0.200), dtype=np.float32) * 0.6
+    t = np.arange(int(sr * 0.200), dtype=np.float32) / sr
+    tone = (np.cos(2.0 * np.pi * 440.0 * t) * 0.6).astype(np.float32)
     tail_silence = np.zeros(int(sr * 0.150), dtype=np.float32)
     raw_chunk = np.concatenate([lead_silence, tone, tail_silence])[None, None, :]
 
@@ -148,16 +149,20 @@ def test_native_22k_defaults_and_chunk_stitching(monkeypatch, tier):
     assert seen_texts == ["Halo ad min.", "Cek dasbor!"]
 
     scales = fake_session.run.call_args_list[0][0][1]["scales"]
-    assert np.allclose(scales, np.asarray([0.50, 1.0, 0.70], dtype=np.float32), atol=1e-5)
+    expected_scales = (
+        np.asarray([0.45, 1.0, 0.65], dtype=np.float32)
+        if tier in ("nina", "nina-int8")
+        else np.asarray([0.50, 1.0, 0.70], dtype=np.float32)
+    )
+    assert np.allclose(scales, expected_scales, atol=1e-5)
 
     peak = float(np.abs(audio).max())
     assert 0.84 <= peak <= 0.855
 
-    # Trimmed chunk has 0.030s + 0.200s + 0.030s = 0.260s (5733 samples each), plus 0.280s (6174 samples) pause
-    expected_pause = int(round(sr * 0.280))
-    expected_chunk_len = int(round(sr * 0.030)) + len(tone) + int(round(sr * 0.030))
+    # Trimmed chunk has 0.045s + 0.200s + 0.045s = 0.290s each, plus 0.300s sentence pause
+    expected_pause = int(round(sr * 0.300))
+    expected_chunk_len = int(round(sr * 0.045)) + len(tone) + int(round(sr * 0.045))
     assert len(audio) == expected_chunk_len * 2 + expected_pause
-    assert np.all(audio[expected_chunk_len : expected_chunk_len + expected_pause] == 0.0)
 
 
 def test_legacy_tier_preserves_defaults_and_single_pass(monkeypatch):

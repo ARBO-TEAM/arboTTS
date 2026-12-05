@@ -52,6 +52,22 @@ _ID_ACRONYM_MAP: dict[str, str] = {
     "SSO": "es es o",
     "HRMS": "ha er em es",
     "WA": "watsap",
+    "AI": "e ai",
+    "API": "a pe i",
+    "OTP": "o te pe",
+    "QR": "kiu ar",
+    "QRIS": "kris",
+    "PDF": "pe de ef",
+    "URL": "yu ar el",
+    "UI": "yu ai",
+    "UX": "yu eks",
+    "SMS": "es em es",
+    "WIB": "we i be",
+    "WITA": "wita",
+    "WIT": "wit",
+    "PT": "pe te",
+    "IDR": "i de er",
+    "USD": "yu es de",
 }
 _ID_ACRONYM_RE = re.compile(
     r"\b(" + "|".join(sorted(_ID_ACRONYM_MAP, key=len, reverse=True)) + r")\b"
@@ -84,9 +100,39 @@ _ID_LOANWORD_MAP: dict[str, str] = {
     "cloud": "klaud",
     "cache": "kes",
     "query": "kueri",
+    "email": "imel",
+    "website": "websait",
+    "invoice": "invois",
+    "e-commerce": "i komers",
+    "ecommerce": "i komers",
+    "password": "paswerd",
+    "support": "saport",
+    "export": "ekspor",
+    "import": "impor",
+    "code": "kod",
+    "mobile": "mobail",
+    "desktop": "destop",
+    "payment": "pemen",
+    "checkout": "cekaut",
+    "upgrade": "apgred",
+    "feature": "ficer",
+    "release": "rilis",
+    "deploy": "diploi",
+    "link": "ling",
+    "click": "klik",
+    "scroll": "skrol",
+    "zoom": "zum",
+    "slide": "slaid",
+    "screen": "skrin",
+    "share": "ser",
+    "streaming": "striming",
+    "subscribe": "sabskraib",
+    "database": "databeis",
+    "frontend": "front en",
+    "backend": "bek en",
 }
 _ID_LOANWORD_RE = re.compile(
-    r"\b(" + "|".join(sorted(_ID_LOANWORD_MAP, key=len, reverse=True)) + r")\b",
+    r"(?<!\w)(" + "|".join(re.escape(k) for k in sorted(_ID_LOANWORD_MAP, key=len, reverse=True)) + r")(?!\w)",
     flags=re.IGNORECASE,
 )
 
@@ -106,9 +152,29 @@ def normalize_id_loanwords(text: str) -> str:
     return t
 
 
+def _id_digits_to_words(digits: str) -> str:
+    return " ".join("kosong" if c == "0" else _ID_ONES[int(c)] for c in digits)
+
+
 def normalize_id_text(text: str) -> str:
     """Normalize Indonesian text: expand currency, numbers, dates, punctuation."""
     t = text.strip()
+
+    # Indonesian phone numbers: 0812-3456-7890, 081234567890, +62 812-3456-7890
+    def _expand_phone(m: re.Match) -> str:
+        raw = m.group(0).strip()
+        prefix = ""
+        if raw.startswith("+"):
+            prefix = "plus "
+            raw = raw[1:].lstrip()
+        groups = [g for g in re.split(r"[- ]+", raw) if g]
+        return prefix + ", ".join(_id_digits_to_words(g) for g in groups)
+
+    t = re.sub(
+        r"(?<!\w)\+62(?:[- ]?\d){8,14}\b|\b08\d{1,3}(?:[- ]\d{3,5}){1,3}\b|\b08\d{7,12}\b",
+        _expand_phone,
+        t,
+    )
 
     # Expand Indonesian Currency: Rp 750.000, Rp. 1.500.000, Rp20000
     def _expand_rupiah(m: re.Match) -> str:
@@ -121,19 +187,75 @@ def normalize_id_text(text: str) -> str:
 
     t = re.sub(r"(?:Rp\.?|rupiah\s*)\s*(\d[\d\.,]*)", _expand_rupiah, t, flags=re.IGNORECASE)
 
+    # Version strings: v2.7.1 -> fersi dua titik tujuh titik satu
+    def _expand_version(m: re.Match) -> str:
+        parts = m.group(1).split(".")
+        return "fersi " + " titik ".join(_id_num_to_words(int(p)) for p in parts)
+
+    t = re.sub(r"\bv(\d+(?:\.\d+)+)\b", _expand_version, t, flags=re.IGNORECASE)
+
+    # Time expressions: 09:30, pukul 14.00, jam 08.05, 14.00 WIB
+    def _expand_time(m: re.Match) -> str:
+        hour_w = _id_num_to_words(int(m.group(1)))
+        min_str = m.group(2)
+        if min_str == "00":
+            min_w = "nol nol"
+        elif min_str.startswith("0"):
+            min_w = f"nol {_id_num_to_words(int(min_str[1]))}"
+        else:
+            min_w = _id_num_to_words(int(min_str))
+        return f"{hour_w} {min_w}"
+
+    t = re.sub(r"\b(\d{1,2}):(\d{2})\b", _expand_time, t)
+    t = re.sub(r"(?<=\bpukul\s)(\d{1,2})\.(\d{2})\b", _expand_time, t, flags=re.IGNORECASE)
+    t = re.sub(r"(?<=\bjam\s)(\d{1,2})\.(\d{2})\b", _expand_time, t, flags=re.IGNORECASE)
+    t = re.sub(r"\b(\d{1,2})\.(\d{2})(?=\s*(?:WIB|WITA|WIT)\b)", _expand_time, t)
+
+    # Ordinals: ke-1 -> kesatu, ke-2 -> kedua, ke-10 -> ke sepuluh
+    def _expand_ordinal(m: re.Match) -> str:
+        n = int(m.group(1))
+        if n == 1:
+            return "kesatu"
+        words = _id_num_to_words(n)
+        return ("ke" + words) if n < 10 else ("ke " + words)
+
+    t = re.sub(r"\bke-(\d+)\b", _expand_ordinal, t, flags=re.IGNORECASE)
+
+    def _expand_comma_num(num_str: str) -> str:
+        if "," in num_str:
+            whole, frac = num_str.split(",", 1)
+            w_w = _id_num_to_words(int(whole))
+            f_w = " ".join("nol" if c == "0" else _ID_ONES[int(c)] for c in frac)
+            return f"{w_w} koma {f_w}"
+        return _id_num_to_words(int(num_str))
+
+    # Percentages: 50% -> lima puluh persen, 12,5% -> dua belas koma lima persen
+    t = re.sub(
+        r"(\d+(?:,\d+)?)\s*%",
+        lambda m: f"{_expand_comma_num(m.group(1))} persen",
+        t,
+    )
+
+    # Negative numbers: -5 -> minus lima, -3,5 -> minus tiga koma lima
+    t = re.sub(
+        r"(?:^|(?<=\s))-(\d+(?:,\d+)?)\b",
+        lambda m: f"minus {_expand_comma_num(m.group(1))}",
+        t,
+    )
+
     # Decimal numbers: 3,5 -> tiga koma lima
     def _expand_decimal(m: re.Match) -> str:
         whole, frac = m.group(1), m.group(2)
         try:
             w_w = _id_num_to_words(int(whole))
-            f_w = " ".join(_ID_ONES[int(c)] if int(c) < 12 else c for c in frac)
+            f_w = " ".join("nol" if c == "0" else (_ID_ONES[int(c)] if int(c) < 12 else c) for c in frac)
             return f"{w_w} koma {f_w}"
         except Exception:
             return m.group(0)
 
     t = re.sub(r"\b(\d+),(\d+)\b", _expand_decimal, t)
 
-    # Standard thousand-separated or plain integers: 16, 2004, 750.000
+    # Standard thousand-separated integers: 750.000
     def _expand_integer(m: re.Match) -> str:
         clean = m.group(0).replace(".", "")
         try:
@@ -142,6 +264,16 @@ def normalize_id_text(text: str) -> str:
             return m.group(0)
 
     t = re.sub(r"\b\d{1,3}(?:\.\d{3})+\b", _expand_integer, t)
+
+    # Dot-decimals: 22.05 -> dua puluh dua titik nol lima (after thousand-separated integers)
+    def _expand_dot_decimal(m: re.Match) -> str:
+        w_w = _id_num_to_words(int(m.group(1)))
+        f_w = " ".join("nol" if c == "0" else _ID_ONES[int(c)] for c in m.group(2))
+        return f"{w_w} titik {f_w}"
+
+    t = re.sub(r"\b(\d+)\.(\d{1,2})\b", _expand_dot_decimal, t)
+
+    # Plain integers: 16, 2004
     t = re.sub(r"\b\d+\b", _expand_integer, t)
 
     # Normalize loanwords, acronyms, and domain suffixes
