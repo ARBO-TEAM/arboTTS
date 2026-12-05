@@ -43,6 +43,69 @@ def _id_num_to_words(n: int) -> str:
     return (_id_num_to_words(trillions) + " triliun" + (" " + _id_num_to_words(rem) if rem else "")).strip()
 
 
+# Exact-uppercase Indonesian acronyms mapped to espeak-ng -v id friendly forms
+_ID_ACRONYM_MAP: dict[str, str] = {
+    "ISBN": "i es be en",
+    "QRCBN": "kiu ar ce be en",
+    "HAKI": "haki",
+    "CV": "ceve",
+    "SSO": "es es o",
+    "HRMS": "ha er em es",
+    "WA": "watsap",
+}
+_ID_ACRONYM_RE = re.compile(
+    r"\b(" + "|".join(sorted(_ID_ACRONYM_MAP, key=len, reverse=True)) + r")\b"
+)
+
+# Case-insensitive Indonesian tech/business loanwords mapped to phonetic spellings
+_ID_LOANWORD_MAP: dict[str, str] = {
+    "admin": "ad min",
+    "basic": "besik",
+    "cover": "kafer",
+    "layout": "le-aut",
+    "detail": "di tel",
+    "detailnya": "di tel nya",
+    "whatsapp": "watsap",
+    "dashboard": "dasbor",
+    "template": "templet",
+    "tenant": "tenan",
+    "login": "log in",
+    "logout": "log aut",
+    "server": "serfer",
+    "client": "klaien",
+    "browser": "brauser",
+    "update": "apdet",
+    "upload": "aplod",
+    "download": "daunlod",
+    "online": "onlain",
+    "offline": "oflain",
+    "workflow": "werkflo",
+    "workspace": "werkspes",
+    "cloud": "klaud",
+    "cache": "kes",
+    "query": "kueri",
+}
+_ID_LOANWORD_RE = re.compile(
+    r"\b(" + "|".join(sorted(_ID_LOANWORD_MAP, key=len, reverse=True)) + r")\b",
+    flags=re.IGNORECASE,
+)
+
+_ID_DOMAIN_SUFFIX_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(\w+)\.id\b", flags=re.IGNORECASE), r"\1 dot aidi"),
+    (re.compile(r"(\w+)\.com\b", flags=re.IGNORECASE), r"\1 dot kom"),
+)
+
+
+def normalize_id_loanwords(text: str) -> str:
+    """Normalize Indonesian tech/business loanwords, acronyms, and domain suffixes."""
+    t = text
+    for pattern, repl in _ID_DOMAIN_SUFFIX_RULES:
+        t = pattern.sub(repl, t)
+    t = _ID_ACRONYM_RE.sub(lambda m: _ID_ACRONYM_MAP[m.group(0)], t)
+    t = _ID_LOANWORD_RE.sub(lambda m: _ID_LOANWORD_MAP[m.group(0).lower()], t)
+    return t
+
+
 def normalize_id_text(text: str) -> str:
     """Normalize Indonesian text: expand currency, numbers, dates, punctuation."""
     t = text.strip()
@@ -80,6 +143,9 @@ def normalize_id_text(text: str) -> str:
 
     t = re.sub(r"\b\d{1,3}(?:\.\d{3})+\b", _expand_integer, t)
     t = re.sub(r"\b\d+\b", _expand_integer, t)
+
+    # Normalize loanwords, acronyms, and domain suffixes
+    t = normalize_id_loanwords(t)
 
     # Clean redundant whitespace
     t = re.sub(r"\s+", " ", t).strip()
