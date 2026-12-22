@@ -28,6 +28,16 @@ from arbotts.frontend import phonemizer
 
 def test_nina_tier_files_registry():
     assert downloader.TIER_FILES["nina"] == {
+        "model": "arbotts_v3_nina_fp32.onnx",
+        "config": "arbotts_v3_nina_fp32.onnx.json",
+        "tag": "v3.0.0",
+    }
+    assert downloader.TIER_FILES["nina-v3"] == {
+        "model": "arbotts_v3_nina_fp32.onnx",
+        "config": "arbotts_v3_nina_fp32.onnx.json",
+        "tag": "v3.0.0",
+    }
+    assert downloader.TIER_FILES["nina-v2"] == {
         "model": "arbotts_v2_nina_fp32.onnx",
         "config": "arbotts_v2_nina_fp32.onnx.json",
         "tag": "v2.6.0",
@@ -43,18 +53,24 @@ def test_nina_tier_files_registry():
 
 def test_nina_download_urls():
     base = "https://github.com/ARBO-TEAM/arboTTS/releases/download"
-    assert downloader.get_tier_download_url("nina", "model") == f"{base}/v2.6.0/arbotts_v2_nina_fp32.onnx"
-    assert downloader.get_tier_download_url("nina", "config") == f"{base}/v2.6.0/arbotts_v2_nina_fp32.onnx.json"
+    assert downloader.get_tier_download_url("nina", "model") == f"{base}/v3.0.0/arbotts_v3_nina_fp32.onnx"
+    assert downloader.get_tier_download_url("nina", "config") == f"{base}/v3.0.0/arbotts_v3_nina_fp32.onnx.json"
+    assert downloader.get_tier_download_url("nina-v3", "model") == f"{base}/v3.0.0/arbotts_v3_nina_fp32.onnx"
+    assert downloader.get_tier_download_url("nina-v3", "config") == f"{base}/v3.0.0/arbotts_v3_nina_fp32.onnx.json"
+    assert downloader.get_tier_download_url("nina-v2", "model") == f"{base}/v2.6.0/arbotts_v2_nina_fp32.onnx"
+    assert downloader.get_tier_download_url("nina-v2", "config") == f"{base}/v2.6.0/arbotts_v2_nina_fp32.onnx.json"
     assert downloader.get_tier_download_url("nina-int8", "model") == f"{base}/v2.6.0/arbotts_v2_nina_int8.onnx"
     assert downloader.get_tier_download_url("nina-int8", "config") == f"{base}/v2.6.0/arbotts_v2_nina_int8.onnx.json"
     assert downloader.get_tier_download_url("standard", "model") == f"{base}/v2.0.0/arbotts_v1.onnx"
 
 
-@pytest.mark.parametrize("tier", ["nina", "nina-int8"])
+@pytest.mark.parametrize("tier", ["nina", "nina-v3", "nina-v2", "nina-int8"])
 def test_nina_does_not_fallback_to_v1(tmp_path, monkeypatch, tier):
     (tmp_path / "arbotts_v1.onnx").write_bytes(b"fake-v1-model")
     (tmp_path / "arbotts_v1.onnx.json").write_text("{}", encoding="utf-8")
 
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(downloader, "__file__", str(tmp_path / "pkg" / "downloader.py"))
     monkeypatch.setattr(downloader, "DEFAULT_CACHE_DIR", tmp_path / "cache")
     called = {}
 
@@ -101,7 +117,7 @@ def test_nina_audio_samples_present():
         assert p.is_file() and p.stat().st_size > 10_000, f"Missing or empty sample {name}"
 
 
-@pytest.mark.parametrize("tier", ["nina", "nina-int8"])
+@pytest.mark.parametrize("tier", ["nina", "nina-v3", "nina-v2", "nina-int8"])
 def test_nina_synthesizer_bypasses_morphing_and_neural_stream(monkeypatch, tier):
     cfg_path = REPO_ROOT / downloader.TIER_FILES[tier]["config"]
 
@@ -155,7 +171,7 @@ def test_cli_accepts_nina_tiers(monkeypatch):
             return 1.25
 
     monkeypatch.setattr(cli, "ArboTTS", StubTTS)
-    for tier in ("nina", "nina-int8"):
+    for tier in ("nina", "nina-v3", "nina-v2", "nina-int8"):
         monkeypatch.setattr(sys, "argv", ["arbotts", "Halo Nina", "--tier", tier, "-o", "out.wav"])
         cli.main()
         assert captured["tier"] == tier

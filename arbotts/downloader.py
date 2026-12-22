@@ -25,13 +25,15 @@ TIER_FILES = {
     "standard": {"model": "arbotts_v1.onnx", "config": "arbotts_v1.onnx.json", "tag": RELEASE_TAG},
     "small": {"model": "arbotts_small.onnx", "config": "arbotts_small.onnx.json", "tag": RELEASE_TAG},
     "tiny": {"model": "arbotts_tiny.onnx", "config": "arbotts_tiny.onnx.json", "tag": RELEASE_TAG},
-    "nina": {"model": "arbotts_v2_nina_fp32.onnx", "config": "arbotts_v2_nina_fp32.onnx.json", "tag": "v2.6.0"},
+    "nina": {"model": "arbotts_v3_nina_fp32.onnx", "config": "arbotts_v3_nina_fp32.onnx.json", "tag": "v3.0.0"},
+    "nina-v3": {"model": "arbotts_v3_nina_fp32.onnx", "config": "arbotts_v3_nina_fp32.onnx.json", "tag": "v3.0.0"},
+    "nina-v2": {"model": "arbotts_v2_nina_fp32.onnx", "config": "arbotts_v2_nina_fp32.onnx.json", "tag": "v2.6.0"},
     "nina-int8": {"model": "arbotts_v2_nina_int8.onnx", "config": "arbotts_v2_nina_int8.onnx.json", "tag": "v2.6.0"},
     "omar": {"model": "arbotts_v2_omar_fp32.onnx", "config": "arbotts_v2_omar_fp32.onnx.json", "tag": "v2.7.0"},
     "omar-int8": {"model": "arbotts_v2_omar_int8.onnx", "config": "arbotts_v2_omar_int8.onnx.json", "tag": "v2.7.0"},
 }
 
-STRICT_TIERS = frozenset({"nina", "nina-int8", "omar", "omar-int8"})
+STRICT_TIERS = frozenset({"nina", "nina-v3", "nina-v2", "nina-int8", "omar", "omar-int8"})
 
 
 def get_tier_download_url(tier: str, asset_key: str) -> str:
@@ -50,7 +52,7 @@ def get_model_path(model_dir: str | Path | None = None, tier: str = "standard") 
     2. Local working directory / repository root
     3. User cache directory (~/.cache/arbotts)
 
-    Supports tiers: 'standard', 'small', 'tiny', 'nina', 'nina-int8', 'omar', 'omar-int8'.
+    Supports tiers: 'standard', 'small', 'tiny', 'nina', 'nina-v3', 'nina-v2', 'nina-int8', 'omar', 'omar-int8'.
     """
     candidates = []
     if model_dir is not None:

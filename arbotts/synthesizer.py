@@ -28,7 +28,7 @@ from arbotts.frontend import phonemizer
 from arbotts.frontend.normalizer import normalize_id_text
 from arbotts.morpher import load_profiles, morph_audio
 
-_NATIVE_22K_TIERS = ("nina", "nina-int8", "omar", "omar-int8")
+_NATIVE_22K_TIERS = ("nina", "nina-v3", "nina-v2", "nina-int8", "omar", "omar-int8")
 _NATIVE_22K_CLAUSE_PAUSE_SEC = 0.140
 _NATIVE_22K_SENTENCE_PAUSE_SEC = 0.300
 _NATIVE_22K_PEAK_TARGET = 0.85
@@ -295,7 +295,7 @@ class ArboTTS:
             Required only when tier='studio_clone'.
         """
         is_native_22k = self.tier in _NATIVE_22K_TIERS
-        is_nina_tier = self.tier in ("nina", "nina-int8")
+        is_nina_tier = self.tier.startswith("nina")
         resolved_speed = 1.0 if (speed is None and is_native_22k) else (0.85 if speed is None else speed)
         if noise_scale is None:
             resolved_noise_scale = (0.45 if is_nina_tier else 0.50) if is_native_22k else 0.667

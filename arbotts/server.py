@@ -28,12 +28,12 @@ if str(REPO_ROOT) not in sys.path:
 from arbotts.frontend.normalizer import normalize_id_text
 from arbotts.synthesizer import ArboTTS
 
-_NATIVE_22K_TIERS = frozenset({"nina", "nina-int8", "omar", "omar-int8"})
+_NATIVE_22K_TIERS = frozenset({"nina", "nina-v3", "nina-v2", "nina-int8", "omar", "omar-int8"})
 
 app = FastAPI(
     title="ArboTTS API",
-    description="Ultra-lightweight bilingual (Indonesian & English) Text-to-Speech engine with Native Multi-Speaker VITS, Kokoro 24kHz, Paradee-8M Nano, and In-Context Voice Cloning",
-    version="2.4.0",
+    description="Ultra-lightweight bilingual (Indonesian & English) Text-to-Speech engine with Commercial-Clean Bilingual Nina v3.0, Native Multi-Speaker VITS, Kokoro 24kHz, Paradee-8M Nano, and In-Context Voice Cloning",
+    version="3.0.0",
 )
 
 
@@ -101,7 +101,7 @@ class OpenAISpeechRequest(BaseModel):
     lang: str = Field("id", description="Language code: 'id' or 'en'.")
     tier: str = Field(
         "standard",
-        description="Model tier: 'omar', 'omar-int8', 'nina', 'nina-int8', 'standard', or 'small'.",
+        description="Model tier: 'nina', 'nina-v3', 'nina-v2', 'nina-int8', 'omar', 'omar-int8', 'standard', or 'small'.",
     )
 
 
@@ -184,8 +184,8 @@ WEB_UI_HTML = """<!DOCTYPE html>
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>ArboTTS Studio 🎙️ <span class="badge">v2.1 (Studio & Voice Clone)</span></h1>
-        <div class="subtitle">Bilingual Text-to-Speech Indonesia & Inggris • Multi-Speaker VITS & Voice Cloning</div>
+        <h1>ArboTTS Studio 🎙️ <span class="badge">v3.0 (Commercial-Clean Bilingual & Studio)</span></h1>
+        <div class="subtitle">Bilingual Text-to-Speech Indonesia & Inggris • Nina v3.0 Apache-2.0, Multi-Speaker VITS & Voice Cloning</div>
       </div>
     </header>
 
@@ -215,23 +215,27 @@ WEB_UI_HTML = """<!DOCTYPE html>
         <button class="preset-btn" onclick="setPreset('The old oak tree stood quietly at the edge of the forest, watching generations pass by.', 'en')">📖 Calm Narration</button>
       </div>
 
-      <div class="control-label" style="margin-bottom:6px">PILIH MODEL TIER (UKURAN & KECEPATAN)</div>
-      <div class="tier-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
-        <div class="tier-btn" id="tierOmar" data-tier="omar" onclick="setTier('omar')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
-          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🎙️ Omar FP32 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60 MB</span></div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Native Male 22.05 kHz</div>
-        </div>
-        <div class="tier-btn" id="tierOmarInt8" data-tier="omar-int8" onclick="setTier('omar-int8')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
-          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🎙️ Omar INT8 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">18 MB</span></div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Compact Male 22.05 kHz</div>
-        </div>
+      <div class="control-label" style="margin-bottom:6px">PILIH MODEL TIER (UKURAN, LISENSI & KECEPATAN)</div>
+      <div class="tier-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px">
         <div class="tier-btn" id="tierNina" data-tier="nina" onclick="setTier('nina')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
-          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🌺 Nina FP32 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60 MB</span></div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Native Female 22.05 kHz</div>
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🌺 Nina v3.0 FP32 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">Apache-2.0</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Commercial-Clean • Bilingual ID-EN • 60.57 MB</div>
+        </div>
+        <div class="tier-btn" id="tierNinaV2" data-tier="nina-v2" onclick="setTier('nina-v2')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🌺 Nina v2.6 FP32 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60.57 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Legacy Female 22.05 kHz (NC)</div>
         </div>
         <div class="tier-btn" id="tierNinaInt8" data-tier="nina-int8" onclick="setTier('nina-int8')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
-          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🌺 Nina INT8 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">18 MB</span></div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Compact Female 22.05 kHz</div>
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🌺 Nina v2.6 INT8 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">18.43 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Legacy Compact Female 22.05 kHz (NC)</div>
+        </div>
+        <div class="tier-btn" id="tierOmar" data-tier="omar" onclick="setTier('omar')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🎙️ Omar v2.7 FP32 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60.57 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Native Male 22.05 kHz (NC)</div>
+        </div>
+        <div class="tier-btn" id="tierOmarInt8" data-tier="omar-int8" onclick="setTier('omar-int8')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🎙️ Omar v2.7 INT8 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">18.43 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Compact Male 22.05 kHz (NC)</div>
         </div>
         <div class="tier-btn active" id="tierStandard" data-tier="standard" onclick="setTier('standard')" style="background:rgba(88,166,255,0.15);border:1px solid var(--accent);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
           <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🚀 Standard Tier <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60 MB</span></div>
@@ -410,7 +414,7 @@ WEB_UI_HTML = """<!DOCTYPE html>
       }
     }
 
-    const NATIVE_22K_TIERS = new Set(['nina', 'nina-int8', 'omar', 'omar-int8']);
+    const NATIVE_22K_TIERS = new Set(['nina', 'nina-v3', 'nina-v2', 'nina-int8', 'omar', 'omar-int8']);
 
     function setTier(tier) {
       currentTier = tier;
@@ -587,7 +591,7 @@ def index() -> HTMLResponse:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "version": "2.1.0"}
+    return {"status": "ok", "version": "3.0.0"}
 
 
 @app.get("/v1/speakers")
@@ -737,10 +741,10 @@ def main() -> None:
         print(f"[Warning] Small tier engine preload skipped: {e}")
 
     print(f"\n=======================================================")
-    print(f"🎙️  ArboTTS Studio (v2.1) running at: http://{args.host}:{args.port}")
+    print(f"🎙️  ArboTTS Studio (v3.0) running at: http://{args.host}:{args.port}")
     print(f"📡 OpenAI-compatible endpoint: POST http://{args.host}:{args.port}/v1/audio/speech")
     print(f"🧬 Voice Cloning endpoint: POST http://{args.host}:{args.port}/v1/audio/clone")
-    print(f"   Tiers available: Standard (60 MB), Small (31 MB)")
+    print(f"   Tiers available: Nina v3.0 FP32 (60.57 MB, Apache-2.0), Nina v2.6 / Omar v2.7, Standard (60 MB), Small (31 MB)")
     print(f"=======================================================\n")
     uvicorn.run(app, host=args.host, port=args.port)
 

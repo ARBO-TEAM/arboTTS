@@ -9,7 +9,7 @@ from arbotts.mcu_engine import BilingualMCUSynthesizer, MCUSynthesizer
 from arbotts.paradee_engine import ParadeeONNXSynthesizer
 from arbotts.synthesizer import ArboTTS
 
-__version__ = "2.5.0"
+__version__ = "3.0.0"
 __all__ = [
     "ArboTTS",
     "AutoClone",
