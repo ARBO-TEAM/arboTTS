@@ -34,7 +34,7 @@ from arbotts.frontend.en_lexicon import (
     split_id_en_affix,
 )
 from arbotts.frontend.lexicon import resolve_indonesian_phonemes
-from arbotts.frontend.normalizer import normalize_id_loanwords
+from arbotts.frontend.normalizer import normalize_id_loanwords, normalize_id_text
 from arbotts.frontend.phonemizer import (
     BOS_ID,
     EOS_ID,
@@ -205,3 +205,118 @@ def test_server_speed_default_and_web_ui_tiers():
     assert server.normalize_indonesian_phonetics("Rp 50.000") == "lima puluh ribu rupiah"
     for tier_attr in ('data-tier="nina"', 'data-tier="nina-int8"', 'data-tier="omar"', 'data-tier="omar-int8"'):
         assert tier_attr in server.WEB_UI_HTML
+
+
+def test_bilingual_cloud_ui_lexicon_and_no_homograph_regression():
+    expected_en = (
+        "load", "loads", "loaded", "loading",
+        "balancer", "balancers",
+        "region", "regions",
+        "frame", "frames",
+        "webhook", "webhooks",
+        "refactor", "refactored", "refactoring",
+        "quantization", "quantized",
+        "delay", "delays", "delayed",
+        "failover", "autoscaling",
+        "replica", "replicas",
+        "shard", "sharding",
+        "limiter", "throttle", "throttling",
+        "bucket", "buckets",
+        "chunk", "chunks",
+        "buffer", "buffering",
+    )
+    for word in expected_en:
+        assert word in EN_CODE_SWITCH_WORDS
+        assert is_english_word(word)
+
+    assert split_id_en_affix("frame-nya") == [("frame", True), ("nya", False)]
+
+
+def test_normalizer_hyphenated_stems_slash_acronyms_and_versi_dedup():
+    assert normalize_id_text("ke-cache") == "ke-cache"
+    assert normalize_id_text("ke-update") == "ke-update"
+    assert normalize_id_text("di-update") == "di-update"
+    assert normalize_id_text("di-deploy") == "di-deploy"
+    assert normalize_id_text("ke-upload") == "ke-upload"
+    assert normalize_id_text("cache") == "kes"
+    assert normalize_id_text("update") == "apdet"
+    assert normalize_id_text("e-commerce") == "i komers"
+
+    assert normalize_id_text("CI/CD") == "si ai si di"
+    assert normalize_id_text("UI/UX") == "yu ai yu eks"
+    assert normalize_id_text("I/O") == "I O"
+    assert normalize_id_text("TCP/IP") == "TCP IP"
+    assert normalize_id_text("CI/CD/QA") == "si ai si di kiu e"
+    assert normalize_id_text("Bapak/Ibu") == "Bapak/Ibu"
+
+    assert normalize_id_text("versi v3.0.1") == "versi tiga titik nol titik satu"
+    assert normalize_id_text("Versi v3.0.1") == "Versi tiga titik nol titik satu"
+    assert normalize_id_text("v2.7.1") == "fersi dua titik tujuh titik satu"
+    assert normalize_id_text("konversi v2.0") == "konversi fersi dua titik nol"
+
+
+def test_unstressed_id_prefix_ipa_before_english_stems():
+    samples = [
+        ("me-render", "mərˈɛndər"),
+        ("(me-render)", "(mərˈɛndər)"),
+        ('"ke-update"', '"kəˈapdeɪt"'),
+        ("ke-cache", "kəkˈæʃ"),
+        ("nge-debug", "ŋədˈiːbˌaɡ"),
+        ("di-deploy", "didiplˈɔɪ"),
+        ("ter-update", "tərˈapdeɪt"),
+        ("ber-commit", "bərkəmˈɪt"),
+        ("meng-upload", "məŋˈaploʊd"),
+        ("pe-render", "pərˈɛndər"),
+        ("se-region", "sərˈiːdʒən"),
+    ]
+    for raw, expected in samples:
+        ph = _phonemize_id_bilingual(raw, "id")
+        assert ph == expected, f"{raw!r} -> {ph!r} != {expected!r}"
+
+
+def test_bilingual_frontend_five_regression_sentences(omar_table):
+    s1 = "Load balancer otomatis mengalihkan traffic ke region cadangan ketika health check gagal."
+    n1 = normalize_id_text(s1)
+    p1 = _phonemize_id_bilingual(n1, "id")
+    assert n1 == s1
+    assert "lˈoʊd bˈælənsər" in p1
+    assert "rˈiːdʒən" in p1
+    assert "trˈæfɪk" in p1
+    assert "hˈɛlt tʃˈɛk" in p1
+
+    s2 = "Halaman katalog sempat ke-cache terlalu lama sampai harga promonya belum ke-update di ponsel."
+    n2 = normalize_id_text(s2)
+    p2 = _phonemize_id_bilingual(n2, "id")
+    assert "ke-cache" in n2 and "ke-kes" not in n2
+    assert "ke-update" in n2 and "ke-apdet" not in n2
+    assert "kəkˈæʃ" in p2
+    assert "kəˈapdeɪt" in p2
+
+    s3 = "Peramban lama sering kesulitan me-render animasi berat sehingga frame-nya terasa patah."
+    n3 = normalize_id_text(s3)
+    p3 = _phonemize_id_bilingual(n3, "id")
+    assert n3 == s3
+    assert "mərˈɛndər" in p3
+    assert "mˈɛrˈɛndər" not in p3
+    assert "frˈeɪmɲˈa" in p3
+
+    s4 = "Tim teknik merapikan skrip SQL dan alur CI/CD agar rilis aplikasi lebih stabil."
+    n4 = normalize_id_text(s4)
+    p4 = _phonemize_id_bilingual(n4, "id")
+    assert "es kiu el" in n4
+    assert "si ai si di" in n4
+    assert "/" not in n4
+    assert "ɡˌaris mˈiriŋ" not in p4
+
+    s5 = "Rilis terbaru adalah versi v3.0.1 sekarang."
+    n5 = normalize_id_text(s5)
+    p5 = _phonemize_id_bilingual(n5, "id")
+    assert n5 == "Rilis terbaru adalah versi tiga titik nol titik satu sekarang."
+    assert "fersi" not in n5
+    assert "fˈɛrsi" not in p5
+
+    for norm_text in (n1, n2, n3, n4, n5):
+        ids = text_to_phoneme_ids(norm_text, omar_table, lang="id")
+        assert ids.dtype == np.int64
+        assert int(ids[0]) == BOS_ID and int(ids[-1]) == EOS_ID
+        assert len(_decode_ids(ids, omar_table)) > 10

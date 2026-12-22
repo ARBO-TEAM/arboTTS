@@ -89,6 +89,7 @@ _ID_ACRONYM_MAP: dict[str, str] = {
 _ID_ACRONYM_RE = re.compile(
     r"\b(" + "|".join(sorted(_ID_ACRONYM_MAP, key=len, reverse=True)) + r")\b"
 )
+_ID_SLASH_ACRONYM_RE = re.compile(r"\b([A-Z]{1,6})/(?=[A-Z]{1,6}\b)")
 
 # Case-insensitive Indonesian tech/business loanwords mapped to phonetic spellings
 _ID_LOANWORD_MAP: dict[str, str] = {
@@ -149,7 +150,7 @@ _ID_LOANWORD_MAP: dict[str, str] = {
     "backend": "bek en",
 }
 _ID_LOANWORD_RE = re.compile(
-    r"(?<!\w)(" + "|".join(re.escape(k) for k in sorted(_ID_LOANWORD_MAP, key=len, reverse=True)) + r")(?!\w)",
+    r"(?<![\w-])(" + "|".join(re.escape(k) for k in sorted(_ID_LOANWORD_MAP, key=len, reverse=True)) + r")(?![\w-])",
     flags=re.IGNORECASE,
 )
 
@@ -164,6 +165,7 @@ def normalize_id_loanwords(text: str) -> str:
     t = text
     for pattern, repl in _ID_DOMAIN_SUFFIX_RULES:
         t = pattern.sub(repl, t)
+    t = _ID_SLASH_ACRONYM_RE.sub(r"\1 ", t)
     t = _ID_ACRONYM_RE.sub(lambda m: _ID_ACRONYM_MAP[m.group(0)], t)
     t = _ID_LOANWORD_RE.sub(lambda m: _ID_LOANWORD_MAP[m.group(0).lower()], t)
     return t
@@ -204,12 +206,17 @@ def normalize_id_text(text: str) -> str:
 
     t = re.sub(r"(?:Rp\.?|rupiah\s*)\s*(\d[\d\.,]*)", _expand_rupiah, t, flags=re.IGNORECASE)
 
-    # Version strings: v2.7.1 -> fersi dua titik tujuh titik satu
+    # Version strings: versi v3.0.1 -> versi tiga titik nol titik satu;
+    # standalone v2.7.1 -> fersi dua titik tujuh titik satu
     def _expand_version(m: re.Match) -> str:
-        parts = m.group(1).split(".")
-        return "fersi " + " titik ".join(_id_num_to_words(int(p)) for p in parts)
+        prefix = m.group(1) or ""
+        parts = m.group(2).split(".")
+        num_words = " titik ".join(_id_num_to_words(int(p)) for p in parts)
+        if prefix:
+            return f"{prefix}{num_words}"
+        return f"fersi {num_words}"
 
-    t = re.sub(r"\bv(\d+(?:\.\d+)+)\b", _expand_version, t, flags=re.IGNORECASE)
+    t = re.sub(r"(\bversi\s+)?\bv(\d+(?:\.\d+)+)\b", _expand_version, t, flags=re.IGNORECASE)
 
     # Time expressions: 09:30, pukul 14.00, jam 08.05, 14.00 WIB
     def _expand_time(m: re.Match) -> str:

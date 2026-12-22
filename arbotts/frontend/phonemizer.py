@@ -127,6 +127,25 @@ _SAFE_EN_TO_ID_IPA: tuple[tuple[str, str], ...] = (
 _OUTER_PUNCT_RE = re.compile(r"^([^\w]*)(.*?)([^\w]*)$")
 _CLAUSE_SPLIT_RE = re.compile(r"(?<=[,;:.!?])\s+")
 
+_ID_PREFIX_IPA: dict[str, str] = {
+    "me": "mə",
+    "ke": "kə",
+    "pe": "pə",
+    "se": "sə",
+    "nge": "ŋə",
+    "di": "di",
+    "ber": "bər",
+    "ter": "tər",
+    "meng": "məŋ",
+    "men": "mən",
+    "mem": "məm",
+    "meny": "məɲ",
+    "peng": "pəŋ",
+    "pen": "pən",
+    "pem": "pəm",
+    "peny": "pəɲ",
+}
+
 
 @dataclass(frozen=True)
 class _TokenPiece:
@@ -239,29 +258,47 @@ def _phonemize_id_bilingual(text: str, voice: str = "id") -> str:
     if not any(p.is_en for p in pieces):
         return _phonemize_id_run(text, voice)
 
-    runs: list[tuple[bool, list[_TokenPiece]]] = []
-    for piece in pieces:
-        if runs and runs[-1][0] == piece.is_en:
+    runs: list[tuple[str, list[_TokenPiece]]] = []
+    n_pieces = len(pieces)
+    for idx, piece in enumerate(pieces):
+        if piece.is_en:
+            kind = "en"
+        elif (
+            idx + 1 < n_pieces
+            and pieces[idx + 1].is_en
+            and pieces[idx + 1].join_prev
+            and not piece.trailing_punct
+            and piece.text.lower() in _ID_PREFIX_IPA
+        ):
+            kind = "prefix"
+        else:
+            kind = "id"
+
+        if kind != "prefix" and runs and runs[-1][0] == kind:
             runs[-1][1].append(piece)
         else:
-            runs.append((piece.is_en, [piece]))
+            runs.append((kind, [piece]))
 
     out_parts: list[str] = []
-    for is_en_run, run_pieces in runs:
-        run_text = ""
-        for idx, p in enumerate(run_pieces):
-            piece_str = f"{p.leading_punct}{p.text}{p.trailing_punct}"
-            if idx == 0:
-                run_text = piece_str
-            elif p.join_prev:
-                run_text += piece_str
-            else:
-                run_text += " " + piece_str
-
-        if is_en_run:
-            run_phon = _project_en_ipa(_FRONTEND.phonemize(run_text, "en-us"))
+    for kind, run_pieces in runs:
+        if kind == "prefix":
+            p = run_pieces[0]
+            run_phon = f"{p.leading_punct}{_ID_PREFIX_IPA[p.text.lower()]}"
         else:
-            run_phon = _phonemize_id_run(run_text, voice)
+            run_text = ""
+            for idx, p in enumerate(run_pieces):
+                piece_str = f"{p.leading_punct}{p.text}{p.trailing_punct}"
+                if idx == 0:
+                    run_text = piece_str
+                elif p.join_prev:
+                    run_text += piece_str
+                else:
+                    run_text += " " + piece_str
+
+            if kind == "en":
+                run_phon = _project_en_ipa(_FRONTEND.phonemize(run_text, "en-us"))
+            else:
+                run_phon = _phonemize_id_run(run_text, voice)
 
         if not run_phon:
             continue

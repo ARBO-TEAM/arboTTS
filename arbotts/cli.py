@@ -45,6 +45,8 @@ def main() -> None:
             "nina-v2",
             "nina-int8",
             "omar",
+            "omar-v3",
+            "omar-v2",
             "omar-int8",
             "nano",
             "paradee",
@@ -56,10 +58,11 @@ def main() -> None:
         ],
         help=(
             "Model tier: 'nina' / 'nina-v3' (v3.0.0 Apache-2.0 Commercial-Clean bilingual ID-EN female FP32 22.05kHz, 60.57MB, FP32 only), "
+            "'omar' / 'omar-v3' (v3.1.0 Apache-2.0 Commercial-Clean bilingual ID-EN male FP32 22.05kHz, 60.57MB, FP32 only), "
             "'nina-v2' (legacy v2.6.0 female FP32 22.05kHz, 60.57MB, CC BY-NC-SA 4.0), "
             "'nina-int8' (legacy v2.6.0 female INT8 22.05kHz, 18.43MB, CC BY-NC-SA 4.0), "
-            "'omar' (v2.7.0 male FP32 22.05kHz, 60.57MB, CC BY-NC-SA 4.0), "
-            "'omar-int8' (v2.7.0 male INT8 22.05kHz, 18.43MB, CC BY-NC-SA 4.0), "
+            "'omar-v2' (legacy v2.7.0 male FP32 22.05kHz, 60.57MB, CC BY-NC-SA 4.0), "
+            "'omar-int8' (legacy v2.7.0 male INT8 22.05kHz, 18.43MB, CC BY-NC-SA 4.0), "
             "'mcu' / 'bilingual' (~1.55MB INT8 C99 for ESP32/embedded), 'nano' / 'paradee' (~8.6MB), "
             "'standard' (60MB), 'small' (~24MB), 'tiny' (~12MB), 'kokoro' (~88MB ONNX 24kHz), "
             "or 'studio_clone' (~550MB in-context) (default: 'standard')"

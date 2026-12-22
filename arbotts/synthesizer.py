@@ -28,7 +28,7 @@ from arbotts.frontend import phonemizer
 from arbotts.frontend.normalizer import normalize_id_text
 from arbotts.morpher import load_profiles, morph_audio
 
-_NATIVE_22K_TIERS = ("nina", "nina-v3", "nina-v2", "nina-int8", "omar", "omar-int8")
+_NATIVE_22K_TIERS = ("nina", "nina-v3", "nina-v2", "nina-int8", "omar", "omar-v3", "omar-v2", "omar-int8")
 _NATIVE_22K_CLAUSE_PAUSE_SEC = 0.140
 _NATIVE_22K_SENTENCE_PAUSE_SEC = 0.300
 _NATIVE_22K_PEAK_TARGET = 0.85

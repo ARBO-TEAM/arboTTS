@@ -1,20 +1,23 @@
-# ArboTTS (v3.0) 🎙️🇮🇩🇬🇧
+# ArboTTS (v3.1) 🎙️🇮🇩🇬🇧
 
 [English](README.md) | **Bahasa Indonesia**
 
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
-[![Nina v3.0 Weights: Apache-2.0](https://img.shields.io/badge/Nina%20v3.0%20Weights-Apache--2.0%20(Commercial--Clean)-brightgreen.svg)](MODEL_CARD.md)
+[![Bobot v3: Apache-2.0](https://img.shields.io/badge/Nina%20v3.0%20%26%20Omar%20v3.1-Apache--2.0%20(Commercial--Clean)-brightgreen.svg)](MODEL_CARD.md)
+[![HuggingFace: Nina v3](https://img.shields.io/badge/HF-arbotts--nina--v3-ffd21e.svg)](https://huggingface.co/arbo-team/arbotts-nina-v3)
+[![HuggingFace: Omar v3](https://img.shields.io/badge/HF-arbotts--omar--v3-ffd21e.svg)](https://huggingface.co/arbo-team/arbotts-omar-v3)
+[![Benchmark: ARBO-TTS-Bench-ID](https://img.shields.io/badge/Benchmark-ARBO--TTS--Bench--ID%20(120)-blue.svg)](https://github.com/ARBO-TEAM/arbo-tts-bench-id)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages%20(WASM)-38bdf8.svg)](https://arbo-team.github.io/arbotts-demo/)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](https://www.python.org/)
 [![MCU Size: 1.55 MB](https://img.shields.io/badge/MCU%20Size-1.55%20MB%20INT8-brightgreen.svg)](https://github.com/ARBO-TEAM/arboTTS/releases)
 [![Nano Size: 8.6 MB](https://img.shields.io/badge/Nano%20Size-8.62%20MB-orange.svg)](https://github.com/ARBO-TEAM/arboTTS/releases)
-[![Inference: CPU](https://img.shields.io/badge/Inference-Pure%20CPU%20(RTF%200.025x)-purple.svg)](#metrik-akustik--performa)
+[![Inference: CPU](https://img.shields.io/badge/Inference-Pure%20CPU%20(RTF%200.033x)-purple.svg)](#-benchmark-terverifikasi-arbo-tts-bench-id)
 
 > 🌐 **Coba Langsung (100% Client-Side WebAssembly)**: Dengarkan sintesis suara Bahasa Indonesia instan langsung di browser Anda tanpa server di **[arbo-team.github.io/arbotts-demo](https://arbo-team.github.io/arbotts-demo/)** (Source: [arbotts-demo](https://github.com/ARBO-TEAM/arbotts-demo)). Tanpa backend, tanpa API key, dan privasi penuh!
 
 **ArboTTS** adalah mesin Text-to-Speech (TTS) bilingual (**Bahasa Indonesia & Bahasa Inggris**) ultra-ringan berbasis arsitektur **VITS**, **Kokoro**, **Paradee-8M**, serta **Piperlite C99 INT8** yang dioptimasi khusus untuk eksekusi CPU standalone dan mikrokontroler.
 
-Pada **versi 3.0**, ArboTTS merilis **Tier Nina Bilingual 22.05 kHz Commercial-Clean (`v3.0.0`, Apache-2.0)** dalam format **FP32 (60.57 MB / 63,516,051 byte, khusus FP32)** — dilatih dari checkpoint dasar 100% Public Domain / CC0 (`en/en_US/ljspeech/medium/lj-med_1000.ckpt`) pada 3.426 klip bilingual Indonesia & campur-kode ID-EN (3,863 jam, rata-rata UTMOS `4.0042`, Apache-2.0). Nina `v3.0.0` mencapai `val_mos 3.8400` (`val_mel 0.4117`) serta **rata-rata UTMOS `4.0728`** pada benchmark 5 kalimat campur-kode ID-EN (naik dari `3.4853` pada `v2.7.2`) dengan latensi CPU **`112–155 ms`**. Varian **Omar `v3.0` commercial-clean** saat ini sedang dalam pelatihan; **Omar `v2.7.0`** (`omar` / `omar-int8`) dan **Nina legacy `v2.6.0`** (`nina-v2` / `nina-int8`) tetap tersedia di bawah lisensi `CC BY-NC-SA 4.0` (Non-Komersial). Lihat [MODEL_CARD.md](MODEL_CARD.md) dan [SHA256SUMS.txt](SHA256SUMS.txt) untuk detail lisensi, silsilah pelatihan, dan verifikasi hash. Selain Nina dan Omar, ArboTTS menyediakan **Tier MCU Bilingual INT8 (~1.55 MB, 22.05 kHz)** tanpa PSRAM pada ESP32-S3, **Tier Nano Paradee-8M INT8 (8.62 MB, 24 kHz)** untuk WebAssembly & IoT, **Tier Kokoro ONNX 24 kHz**, **Zero-Shot Voice Cloning di CPU**, **Sintesis Studio Multi-Persona**, antarmuka **Web UI Studio**, dan endpoint **REST API kompatibel OpenAI**.
+Pada **versi 3.1**, ArboTTS menghadirkan **kedua suara Bilingual 22.05 kHz Commercial-Clean (`Apache-2.0`, khusus FP32 `60.57 MB` / `63,516,051 byte`)** — **Nina `v3.0.0`** (`nina` / `nina-v3`, [HuggingFace](https://huggingface.co/arbo-team/arbotts-nina-v3)) dan **Omar `v3.1.0`** (`omar` / `omar-v3`, [HuggingFace](https://huggingface.co/arbo-team/arbotts-omar-v3)) — dilatih dari checkpoint dasar 100% Public Domain / CC0 (`rhasspy/piper-checkpoints` `en/en_US/ljspeech/medium/lj-med_1000.ckpt`) pada korpus bilingual Indonesia + campur-kode ID-EN berlisensi Apache-2.0. Pada suite penuh 120 kalimat **[ARBO-TTS-Bench-ID](https://github.com/ARBO-TEAM/arbo-tts-bench-id)** dengan frontend bilingual `v3.1.0`, **Nina `v3.0.0`** mencapai **UTMOS `3.652`**, **WER `16.36%`**, **CER `3.81%`** pada **RTF `0.034`**, sedangkan **Omar `v3.1.0`** (`ep1085`) mencapai **UTMOS `3.241`**, **WER `20.53%`**, **CER `5.15%`** pada **RTF `0.033`** (UTMOS 5 kalimat CS held-out `3.4350`, latensi CPU `123–241 ms`), melampaui bobot legacy `v2.6`/`v2.7` pada kealamian dan kejelasan pelafalan. **Nina legacy `v2.6.0`** (`nina-v2` / `nina-int8`) dan **Omar legacy `v2.7.0`** (`omar-v2` / `omar-int8`) tetap tersedia di bawah lisensi `CC BY-NC-SA 4.0` (Non-Komersial). Lihat [MODEL_CARD.md](MODEL_CARD.md) dan [SHA256SUMS.txt](SHA256SUMS.txt) untuk detail lisensi, silsilah pelatihan, dan verifikasi hash. Selain Nina dan Omar, ArboTTS menyediakan **Tier MCU Bilingual INT8 (~1.55 MB, 22.05 kHz)** tanpa PSRAM pada ESP32-S3, **Tier Nano Paradee-8M INT8 (8.62 MB, 24 kHz)** untuk WebAssembly & IoT, **Tier Kokoro ONNX 24 kHz**, **Zero-Shot Voice Cloning di CPU**, **Sintesis Studio Multi-Persona**, antarmuka **Web UI Studio**, dan endpoint **REST API kompatibel OpenAI**.
 
 Didesain untuk kebutuhan produksi yang efisien, hemat daya, dan dapat berjalan mulus di laptop standar, mini PC, maupun server tanpa GPU.
 
@@ -47,11 +50,12 @@ ArboTTS menyediakan tingkatan model untuk menyeimbangkan ketepatan akustik denga
 
 | Tier | Berkas Model | Ukuran (ONNX/C99) | Parameter | Konfigurasi Arsitektur & Lisensi | Rata-rata Latensi CPU / RTF | Target Penggunaan |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 🌺 **Nina v3.0 22.05 kHz (FP32)** *(`nina` / `nina-v3`, Apache-2.0)* | `arbotts_v3_nina_fp32.onnx` | **60.57 MB** | **23.66 M** | **Commercial-Clean** VITS Bilingual ID-EN (22.05 kHz, **khusus FP32**, `val_mos 3.8400`, CS5 UTMOS `4.0728`, **Apache-2.0**) | **112–155 ms** (CPU FP32) | Aplikasi komersial, voiceover bilingual ID-EN, desktop, server |
-| 🎙️ **Omar 22.05 kHz (FP32)** *(v2.7, CC BY-NC-SA 4.0)* | `arbotts_v2_omar_fp32.onnx` | **60.57 MB** | **23.66 M** | VITS Pria Native Indonesia (22.05 kHz, FP32, `val_mos 3.0345`, UTMOS sampel publik rata-rata `3.08` / puncak `3.43`, Non-Komersial; Omar v3.0 dalam pelatihan) | ~100–140 ms (0.025x RTF) | Voiceover pria non-komersial, desktop, server |
-| 🎙️ **Omar 22.05 kHz (INT8)** *(v2.7, CC BY-NC-SA 4.0)* | `arbotts_v2_omar_int8.onnx` | **18.43 MB** | **23.66 M** | VITS Pria Native Indonesia (22.05 kHz, INT8 Quantized, UTMOS sampel publik rata-rata `2.79` / puncak `3.12`, Non-Komersial) | ~60–90 ms (0.015x RTF) | Deployment CPU ringan non-komersial, server edge |
-| 🌺 **Nina Legacy 22.05 kHz (FP32)** *(`nina-v2`, v2.6, CC BY-NC-SA 4.0)* | `arbotts_v2_nina_fp32.onnx` | **60.57 MB** | **23.66 M** | VITS Wanita Legacy Indonesia (22.05 kHz, FP32, `val_mos 3.4751`, 5-clip VO UTMOS `3.14`, Non-Komersial) | ~100–140 ms (0.025x RTF) | Kompatibilitas legacy non-komersial |
+| 🌺 **Nina v3.0 22.05 kHz (FP32)** *(`nina` / `nina-v3`, Apache-2.0)* | `arbotts_v3_nina_fp32.onnx` | **60.57 MB** | **23.66 M** | **Commercial-Clean** VITS Wanita Bilingual ID-EN (22.05 kHz, **khusus FP32**, Bench-ID UTMOS `3.652`, WER `16.36%`, **Apache-2.0**) | **0.034 RTF** (~112–155 ms CPU) | Aplikasi komersial, voiceover wanita bilingual ID-EN, desktop, server |
+| 🎙️ **Omar v3.1 22.05 kHz (FP32)** *(`omar` / `omar-v3`, Apache-2.0)* | `arbotts_v3_omar_fp32.onnx` | **60.57 MB** | **23.66 M** | **Commercial-Clean** VITS Pria Bilingual ID-EN (22.05 kHz, **khusus FP32**, `ep1085`, Bench-ID UTMOS `3.241`, WER `20.53%`, CS5 UTMOS `3.4350`, **Apache-2.0**) | **0.033 RTF** (~123–241 ms CPU) | Aplikasi komersial, voiceover pria bilingual ID-EN, desktop, server |
+| 🌺 **Nina Legacy 22.05 kHz (FP32)** *(`nina-v2`, v2.6, CC BY-NC-SA 4.0)* | `arbotts_v2_nina_fp32.onnx` | **60.57 MB** | **23.66 M** | VITS Wanita Legacy Indonesia (22.05 kHz, FP32, Bench-ID UTMOS `3.373`, WER `18.52%`, Non-Komersial) | 0.034 RTF | Kompatibilitas legacy non-komersial |
 | 🌺 **Nina Legacy 22.05 kHz (INT8)** *(`nina-int8`, v2.6, CC BY-NC-SA 4.0)* | `arbotts_v2_nina_int8.onnx` | **18.43 MB** | **23.66 M** | VITS Wanita Legacy Indonesia (22.05 kHz, INT8 Quantized, `val_mos 3.4751`, 5-clip VO UTMOS `2.94`, Non-Komersial) | ~60–90 ms (0.015x RTF) | Deployment CPU ringan legacy non-komersial |
+| 🎙️ **Omar Legacy 22.05 kHz (FP32)** *(`omar-v2`, v2.7, CC BY-NC-SA 4.0)* | `arbotts_v2_omar_fp32.onnx` | **60.57 MB** | **23.66 M** | VITS Pria Legacy Indonesia (22.05 kHz, FP32, Bench-ID UTMOS `3.019`, WER `24.44%`, Non-Komersial) | 0.037 RTF | Kompatibilitas legacy non-komersial |
+| 🎙️ **Omar Legacy 22.05 kHz (INT8)** *(`omar-int8`, v2.7, CC BY-NC-SA 4.0)* | `arbotts_v2_omar_int8.onnx` | **18.43 MB** | **23.66 M** | VITS Pria Legacy Indonesia (22.05 kHz, INT8 Quantized, UTMOS sampel publik rata-rata `2.79` / puncak `3.12`, Non-Komersial) | ~60–90 ms (0.015x RTF) | Deployment CPU ringan legacy non-komersial |
 | ⚡ **MCU / Bilingual** *(v2.5)* | `mcu_bilingual_arbo_kokoro_745k_q8.bin` | **1.55 MB** | **1.56 M** | Distilled Kokoro + Arbo Student + Piperlite iSTFT (22.05 kHz, C99 INT8) | ~30–45 ms (0.015x RTF) | Mikrokontroler (ESP32-S3 zero PSRAM), IoT, perangkat edge tertanam |
 | 🪶 **Nano / Paradee** *(v2.4)* | `arbo_paradee_8m.onnx` | **8.62 MB** | **8.08 M** | Distilled Albert + iSTFTNet (24 kHz, INT8 Quantized) | ~40–50 ms (0.04x RTF, 24x realtime) | Ultra-kompak, IoT, perangkat edge, standalone tanpa dependency |
 | 🌸 **Kokoro ONNX** *(v2.3)* | `model_quantized.onnx` | **~88 MB** | **82 M** | StyleTTS 2 + iSTFTNet (24 kHz, INT8 Quantized) | ~400 ms (0.05x RTF) | Kualitas studio 24 kHz, zero aksen bule & Voice Cloning instan |
@@ -59,6 +63,21 @@ ArboTTS menyediakan tingkatan model untuk menyeimbangkan ketepatan akustik denga
 | 🚀 **Standard** *(Default)* | `arbotts_v1.onnx` | **60.57 MB** | **23.66 M** | Hidden 192, Filter 768, 6 Layers, ResBlock1 | ~100–140 ms (0.025x RTF) | Produksi studio, desktop, server |
 | ⚡ **Small** | `arbotts_small.onnx` | **31.29 MB** | **8.39 M** | Hidden 128, Filter 512, 4 Layers, ResBlock2 | ~45–65 ms (0.012x RTF) | Chatbot interaktif, aplikasi edge, server hemat RAM |
 | 🪶 **Tiny** *(Roadmap)* | `arbotts_tiny.onnx` | *~12.8 MB* | *~3.65 M* | Hidden 96, Filter 256, 3 Layers, ResBlock2 | ~20–30 ms (0.006x RTF) | Raspberry Pi, IoT, perangkat wearable & mobile |
+
+---
+
+## 📈 Benchmark Terverifikasi (`ARBO-TTS-Bench-ID`)
+
+Dievaluasi pada seluruh `120/120` kalimat dari **[ARBO-TTS-Bench-ID](https://github.com/ARBO-TEAM/arbo-tts-bench-id)** (`faster-whisper` `small` CUDA, SpeechMOS `utmos22_strong`, CPU `num_threads=4`, 95% bootstrap CI):
+
+| Model | Lisensi | UTMOS (95% CI) | WER Best | CER Best | DSP Pass | Anomaly | RTF (CPU) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`ArboTTS-v3.0-Nina-FP32`** *(frontend v3.1.0)* | **Apache-2.0** | **3.652 [3.610, 3.691]** | **16.36%** | **3.81%** | **100.0%** | **0.0%** | **0.034** |
+| **`ArboTTS-v3.1-Omar-FP32`** *(`ep1085`, frontend v3.1.0)* | **Apache-2.0** | **3.241 [3.199, 3.280]** | **20.53%** | **5.15%** | **100.0%** | **0.0%** | **0.033** |
+| `ArboTTS-v2.6-Nina-FP32` *(Legacy)* | CC BY-NC-SA 4.0 | 3.373 [3.336, 3.413] | 18.52% | 4.68% | 100.0% | 0.0% | 0.034 |
+| `ArboTTS-v2.7-Omar-FP32` *(Legacy)* | CC BY-NC-SA 4.0 | 3.019 [2.968, 3.073] | 24.44% | 6.40% | 100.0% | 0.0% | 0.037 |
+
+- **Mirror HuggingFace:** [arbo-team/arbotts-nina-v3](https://huggingface.co/arbo-team/arbotts-nina-v3) (`v3.0.0`, FP32 `60.57 MB`) • [arbo-team/arbotts-omar-v3](https://huggingface.co/arbo-team/arbotts-omar-v3) (`v3.1.0`, FP32 `60.57 MB`)
 
 ---
 
@@ -142,28 +161,11 @@ Sintesis suara alami dalam Bahasa Indonesia atau Bahasa Inggris hanya dengan beb
 ```python
 from arbotts import ArboTTS
 
-# Inisialisasi synthesizer (Tingkat Standard default, atau opsi tier="omar" / "omar-int8" / "nina" / "nina-int8" / "small")
+# Inisialisasi synthesizer (Tingkat Standard default, atau opsi tier="nina" / "omar" / "nina-v2" / "omar-v2" / "small")
 tts_standard = ArboTTS(tier="standard")  # 60.57 MB - Full Fidelity Studio
 tts_small = ArboTTS(tier="small")        # 31.29 MB - Distilled Sangat Cepat
 
-# 🎙️ Tier Omar 22.05 kHz (v2.7): Suara Pria Native Indonesia (FP32 60.57 MB / INT8 18.43 MB)
-tts_omar = ArboTTS(tier="omar")
-tts_omar.speak(
-    text="Halo, selamat pagi! Ini adalah suara Omar dua puluh dua kilohertz dari ArboTTS.",
-    output_file="omar_fp32.wav",
-    lang="id",
-    speed=1.0,
-)
-
-tts_omar_int8 = ArboTTS(tier="omar-int8")
-tts_omar_int8.speak(
-    text="Versi kuantisasi delapan bit ini ringan dan tetap tegas di CPU standar.",
-    output_file="omar_int8.wav",
-    lang="id",
-    speed=1.0,
-)
-
-# 🌺 Tier Nina v3.0 22.05 kHz (Apache-2.0 Commercial-Clean Bilingual ID-EN, khusus FP32 60.57 MB)
+# 🌺 Tier Nina v3.0 22.05 kHz (Apache-2.0 Commercial-Clean Bilingual ID-EN Wanita, khusus FP32 60.57 MB)
 tts_nina = ArboTTS(tier="nina")  # atau tier="nina-v3"
 tts_nina.speak(
     text="Halo tim, kita meeting sore ini untuk bahas release ke production, oke?",
@@ -172,11 +174,20 @@ tts_nina.speak(
     speed=1.0,
 )
 
-# Tier legacy v2.6 Nina (CC BY-NC-SA 4.0 Non-Komersial): tier="nina-v2" (FP32) / tier="nina-int8" (INT8 18.43 MB)
-tts_nina_int8 = ArboTTS(tier="nina-int8")
-tts_nina_int8.speak(
-    text="Versi kuantisasi delapan bit legacy ini ringan dan tetap jernih di CPU standar.",
-    output_file="nina_int8.wav",
+# 🎙️ Tier Omar v3.1 22.05 kHz (Apache-2.0 Commercial-Clean Bilingual ID-EN Pria, khusus FP32 60.57 MB)
+tts_omar = ArboTTS(tier="omar")  # atau tier="omar-v3"
+tts_omar.speak(
+    text="Halo tim, pipeline deployment sudah lulus review dan siap release ke production hari ini.",
+    output_file="omar_v3_fp32.wav",
+    lang="id",
+    speed=1.0,
+)
+
+# Tier legacy v2.6/v2.7 (CC BY-NC-SA 4.0 Non-Komersial): "nina-v2", "nina-int8", "omar-v2", "omar-int8"
+tts_omar_v2 = ArboTTS(tier="omar-v2")
+tts_omar_v2.speak(
+    text="Versi legacy dua koma tujuh tetap tersedia untuk kompatibilitas non-komersial.",
+    output_file="omar_v2_fp32.wav",
     lang="id",
     speed=1.0,
 )
@@ -271,16 +282,19 @@ Setelah terinstal, perintah `arbotts` dapat langsung dipanggil dari terminal / C
 # 🇮🇩 Sintesis Bahasa Indonesia dengan Standard tier (default)
 arbotts "Halo, selamat datang di ArboTTS!" -o halo_id.wav -l id
 
-# 🎙️ Sintesis suara pria native Indonesia dengan Tier Omar 22.05 kHz (FP32 / INT8)
-arbotts "Halo, ini suara Omar dua puluh dua kilohertz ArboTTS." --tier omar -s 1.0 -o omar_fp32.wav
-arbotts "Halo, ini suara Omar versi ringan delapan belas megabita." --tier omar-int8 -s 1.0 -o omar_int8.wav
-
-# 🌺 Tier Nina v3.0 22.05 kHz (Apache-2.0 Commercial-Clean Bilingual ID-EN, khusus FP32 60.57 MB)
+# 🌺 Tier Nina v3.0 22.05 kHz (Apache-2.0 Commercial-Clean Bilingual ID-EN Wanita, khusus FP32 60.57 MB)
 arbotts "Halo tim, kita meeting sore ini untuk bahas release ke production, oke?" --tier nina -s 1.0 -o nina_v3_fp32.wav
 arbotts "Halo, ini suara Nina versi tiga bilingual." --tier nina-v3 -s 1.0 -o nina_v3_alias.wav
-# Tier legacy v2.6 Nina (CC BY-NC-SA 4.0 Non-Komersial):
+
+# 🎙️ Tier Omar v3.1 22.05 kHz (Apache-2.0 Commercial-Clean Bilingual ID-EN Pria, khusus FP32 60.57 MB)
+arbotts "Halo tim, pipeline deployment siap release ke production hari ini." --tier omar -s 1.0 -o omar_v3_fp32.wav
+arbotts "Halo, ini suara Omar versi tiga koma satu bilingual." --tier omar-v3 -s 1.0 -o omar_v3_alias.wav
+
+# Tier legacy v2.6 Nina & v2.7 Omar (CC BY-NC-SA 4.0 Non-Komersial):
 arbotts "Halo, ini suara Nina legacy versi dua koma enam." --tier nina-v2 -s 1.0 -o nina_v2_fp32.wav
 arbotts "Halo, ini suara Nina legacy delapan belas megabita." --tier nina-int8 -s 1.0 -o nina_int8.wav
+arbotts "Halo, ini suara Omar legacy versi dua koma tujuh." --tier omar-v2 -s 1.0 -o omar_v2_fp32.wav
+arbotts "Halo, ini suara Omar legacy delapan belas megabita." --tier omar-int8 -s 1.0 -o omar_int8.wav
 
 # 🪶 Sintesis ultra-kompak dengan Nano tier (Paradee-8M ~8.6 MB INT8)
 arbotts "Halo, ini suara Paradee delapan megabita ArboTTS." --tier nano -o nano_out.wav
@@ -394,7 +408,7 @@ arboTTS/
 - [x] v2.1: Kloning Suara Zero-shot (ToneColorConverter) dengan Base Engine Multi-Tier, Unggah Audio di Web UI Studio, dan Optimasi FP16/INT8 CPU.
 - [x] v2.6 / v2.7: Tier VITS Native Indonesia 22.05 kHz (Nina & Omar) + normalizer Indonesia, kamus fonetik, dan frontend bilingual ID-EN.
 - [x] v3.0: Nina Bilingual Commercial-Clean FP32 (`arbotts_v3_nina_fp32.onnx`, Apache-2.0, base Public Domain + korpus bilingual Apache-2.0).
-- [ ] v3.0+: Omar Bilingual Commercial-Clean FP32 (Sedang dalam pelatihan).
+- [x] v3.1: Omar Bilingual Commercial-Clean FP32 (`arbotts_v3_omar_fp32.onnx`, Apache-2.0, base Public Domain + korpus bilingual Apache-2.0) + frontend bilingual `v3.1.0` & verifikasi `ARBO-TTS-Bench-ID`.
 
 ---
 
@@ -403,8 +417,8 @@ arboTTS/
 ArboTTS memisahkan secara jelas lisensi kode sumber, bobot model, dan dependensi runtime eksternal. Lihat **[MODEL_CARD.md](MODEL_CARD.md)** untuk detail silsilah lengkap dan **[SHA256SUMS.txt](SHA256SUMS.txt)** untuk verifikasi hash rilis:
 
 - **Kode Sumber (`arbotts/`)**: [MIT License](LICENSE) (penggunaan komersial diizinkan).
-- **Bobot Nina `v3.0.0` (`arbotts_v3_nina_fp32.onnx`, FP32 60.57 MB)**: **Apache-2.0** (100% Commercial-Clean — base Public Domain / CC0 `en/en_US/ljspeech/medium/lj-med_1000.ckpt` + korpus bilingual Apache-2.0).
-- **Bobot Legacy `v2.6.0` Nina (`nina-v2`, `nina-int8`) & `v2.7.0` Omar (`omar`, `omar-int8`)**: **CC BY-NC-SA 4.0** (Non-Komersial; Omar `v3.0` commercial-clean sedang dalam pelatihan).
+- **Bobot Nina `v3.0.0` (`arbotts_v3_nina_fp32.onnx`) & Omar `v3.1.0` (`arbotts_v3_omar_fp32.onnx`) (khusus FP32 `60.57 MB`)**: **Apache-2.0** (100% Commercial-Clean — base Public Domain / CC0 `en/en_US/ljspeech/medium/lj-med_1000.ckpt` + korpus bilingual Apache-2.0; mirror di [HuggingFace Nina v3](https://huggingface.co/arbo-team/arbotts-nina-v3) dan [HuggingFace Omar v3](https://huggingface.co/arbo-team/arbotts-omar-v3)).
+- **Bobot Legacy `v2.6.0` Nina (`nina-v2`, `nina-int8`) & `v2.7.0` Omar (`omar-v2`, `omar-int8`)**: **CC BY-NC-SA 4.0** (Non-Komersial).
 - **Fonemizer Runtime Eksternal (`espeak-ng`)**: **GPL-3.0** (dependensi runtime terpisah yang dipanggil lewat `phonemizer`; distribusi komersial wajib mematuhi GPL-3.0 atau mengganti backend G2P).
 
 Dikelola dan dikembangkan oleh [ARBO-TEAM](https://github.com/ARBO-TEAM). Kontribusi, perbaikan issue, dan pull request sangat disambut!
