@@ -240,6 +240,25 @@ audio, latency_ms = tts.clone(
 )
 ```
 
+### Normalisasi Teks Indonesia & Kamus Fonetik (`v2.7.2`)
+Untuk tier native 22.05 kHz (`nina`, `nina-int8`, `omar`, `omar-int8`), ArboTTS otomatis menjalankan normalisasi teks Indonesia, fonemisasi kalimat utuh, dan perbaikan pelafalan e-pepet vs e-taling sebelum sintesis:
+
+- **`arbotts.frontend.normalizer` (`normalize_id_text`, `normalize_id_loanwords`)**: Mengubah nominal Rupiah (`Rp 750.000`), persentase (`50%`), jam (`09:30`, `pukul 14.00`), versi (`v2.7.1`), ordinal (`ke-2`), angka negatif (`-5`), nomor telepon per digit (`0812-3456-7890`), domain (`.id`, `.com`), singkatan (`API`, `OTP`, `QR`, `PDF`, `WIB`, `ISBN`, `WA`), dan kata serapan teknis (`email`, `website`, `invoice`, `dashboard`, `update`, `support`).
+- **`arbotts.frontend.lexicon` (`resolve_indonesian_phonemes`, `PEPET_ROOTS`, `OPEN_E_EXCEPTIONS`)**: Otomatis memperbaiki kesalahan `espeak-ng` antara e-pepet `/ə/` (misalnya `rendam`, `merendam`, `teman`, `sepeda`) dan e-taling akhir kata `/e/` (misalnya `sate`, `kafe`, `tempe`), sambil menjaga kata serapan Inggris berakhiran `-e` mati (`website`, `invoice`, `code`).
+
+Anda juga dapat memanggil atau menguji hasilnya langsung lewat Python:
+
+```python
+from arbotts.frontend import normalize_id_text, normalize_id_loanwords
+from arbotts.frontend.lexicon import resolve_indonesian_phonemes, PEPET_ROOTS
+
+teks_bersih = normalize_id_text("Diskon 50% mulai 09:30 WIB, cek invoice di website kami.")
+# -> "Diskon lima puluh persen mulai sembilan tiga puluh we i be, cek invois di websait kami."
+
+fonem_rapi = resolve_indonesian_phonemes("rendam", "rˈɛndam")
+# -> "rˈəndam" (otomatis memakai e-pepet /ə/)
+```
+
 ### Menggunakan Command Line (CLI)
 Setelah terinstal, perintah `arbotts` dapat langsung dipanggil dari terminal / CMD:
 

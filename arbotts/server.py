@@ -25,7 +25,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from arbotts.frontend.normalizer import normalize_id_text
 from arbotts.synthesizer import ArboTTS
+
+_NATIVE_22K_TIERS = frozenset({"nina", "nina-int8", "omar", "omar-int8"})
 
 app = FastAPI(
     title="ArboTTS API",
@@ -80,15 +83,8 @@ def get_base_se() -> Any:
 
 
 def normalize_indonesian_phonetics(text: str) -> str:
-    """Map Indonesian orthography quirks to English-based speech tokens.
-
-    Specifically, in Indonesian the letter 'c' is always voiceless affricate /tʃ/
-    (like 'ch' in English 'chocolate'). Without this mapping, multilingual models
-    trained with English rules interpret 'ca', 'co', 'cu' as hard /k/ ('kontoh', 'koba').
-    """
-    text = re.sub(r"(?<![sS])c(?=[aeiouyAEIOUY])", "ch", text)
-    text = re.sub(r"(?<![sS])C(?=[aeiouyAEIOUY])", "Ch", text)
-    return text
+    """Normalize Indonesian text via the unified frontend normalizer."""
+    return normalize_id_text(text)
 
 
 class OpenAISpeechRequest(BaseModel):
@@ -96,9 +92,17 @@ class OpenAISpeechRequest(BaseModel):
     input: str = Field(..., description="The text to generate audio for.")
     voice: str = Field("arbo", description="Speaker profile: arbo, bimo, dimas, danu, arba, sita, maya.")
     response_format: str = Field("wav", description="Audio format (wav).")
-    speed: float = Field(0.85, ge=0.25, le=4.0, description="Speed factor (default: 0.85).")
+    speed: float | None = Field(
+        None,
+        ge=0.25,
+        le=4.0,
+        description="Speed factor (default: 1.0 for native 22.05 kHz tiers, 0.85 for legacy tiers).",
+    )
     lang: str = Field("id", description="Language code: 'id' or 'en'.")
-    tier: str = Field("standard", description="Model tier: 'standard' (60MB) or 'small' (31MB).")
+    tier: str = Field(
+        "standard",
+        description="Model tier: 'omar', 'omar-int8', 'nina', 'nina-int8', 'standard', or 'small'.",
+    )
 
 
 WEB_UI_HTML = """<!DOCTYPE html>
@@ -212,12 +216,28 @@ WEB_UI_HTML = """<!DOCTYPE html>
       </div>
 
       <div class="control-label" style="margin-bottom:6px">PILIH MODEL TIER (UKURAN & KECEPATAN)</div>
-      <div class="tier-row" style="display:flex;gap:10px;margin-bottom:16px">
-        <div class="tier-btn active" id="tierStandard" onclick="setTier('standard')" style="flex:1;background:rgba(88,166,255,0.15);border:1px solid var(--accent);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+      <div class="tier-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+        <div class="tier-btn" id="tierOmar" data-tier="omar" onclick="setTier('omar')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🎙️ Omar FP32 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Native Male 22.05 kHz</div>
+        </div>
+        <div class="tier-btn" id="tierOmarInt8" data-tier="omar-int8" onclick="setTier('omar-int8')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🎙️ Omar INT8 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">18 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Compact Male 22.05 kHz</div>
+        </div>
+        <div class="tier-btn" id="tierNina" data-tier="nina" onclick="setTier('nina')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🌺 Nina FP32 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Native Female 22.05 kHz</div>
+        </div>
+        <div class="tier-btn" id="tierNinaInt8" data-tier="nina-int8" onclick="setTier('nina-int8')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🌺 Nina INT8 <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">18 MB</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Compact Female 22.05 kHz</div>
+        </div>
+        <div class="tier-btn active" id="tierStandard" data-tier="standard" onclick="setTier('standard')" style="background:rgba(88,166,255,0.15);border:1px solid var(--accent);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
           <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">🚀 Standard Tier <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(88,166,255,0.2);color:var(--accent);">60 MB</span></div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Studio High-Fidelity VITS</div>
         </div>
-        <div class="tier-btn" id="tierSmall" onclick="setTier('small')" style="flex:1;background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
+        <div class="tier-btn" id="tierSmall" data-tier="small" onclick="setTier('small')" style="background:var(--chip-bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;text-align:center;">
           <div style="font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">⚡ Small Tier <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(46,160,67,0.2);color:#3fb950;">31 MB</span></div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Distilled VITS (Ultra-Low RTF)</div>
         </div>
@@ -390,24 +410,28 @@ WEB_UI_HTML = """<!DOCTYPE html>
       }
     }
 
+    const NATIVE_22K_TIERS = new Set(['nina', 'nina-int8', 'omar', 'omar-int8']);
+
     function setTier(tier) {
       currentTier = tier;
-      const isStd = tier === 'standard';
-      const stdEl = document.getElementById('tierStandard');
-      const smlEl = document.getElementById('tierSmall');
-      stdEl.classList.toggle('active', isStd);
-      smlEl.classList.toggle('active', !isStd);
-      if (isStd) {
-        stdEl.style.borderColor = 'var(--accent)';
-        stdEl.style.background = 'rgba(88, 166, 255, 0.15)';
-        smlEl.style.borderColor = 'var(--border)';
-        smlEl.style.background = 'var(--chip-bg)';
-      } else {
-        smlEl.style.borderColor = '#3fb950';
-        smlEl.style.background = 'rgba(46, 160, 67, 0.15)';
-        stdEl.style.borderColor = 'var(--border)';
-        stdEl.style.background = 'var(--chip-bg)';
+      document.querySelectorAll('.tier-btn').forEach(el => {
+        const isActive = el.dataset.tier === tier;
+        el.classList.toggle('active', isActive);
+        if (isActive) {
+          const isCompact = tier.endsWith('-int8') || tier === 'small';
+          el.style.borderColor = isCompact ? '#3fb950' : 'var(--accent)';
+          el.style.background = isCompact ? 'rgba(46, 160, 67, 0.15)' : 'rgba(88, 166, 255, 0.15)';
+        } else {
+          el.style.borderColor = 'var(--border)';
+          el.style.background = 'var(--chip-bg)';
+        }
+      });
+      const defaultSpeed = NATIVE_22K_TIERS.has(tier) ? 1.0 : 0.85;
+      const slider = document.getElementById('speedSlider');
+      if (slider) {
+        slider.value = defaultSpeed.toFixed(2);
       }
+      updateSpeed(defaultSpeed);
     }
 
     function setPreset(text, lang = 'id') {
@@ -584,14 +608,20 @@ def list_tiers() -> dict[str, Any]:
 @app.post("/v1/audio/speech")
 def create_speech(req: OpenAISpeechRequest) -> Response:
     """OpenAI-compatible Text-to-Speech endpoint."""
-    engine = get_engine(req.tier)
+    normalized_tier = req.tier.lower().strip()
+    resolved_speed = (
+        req.speed
+        if req.speed is not None
+        else (1.0 if normalized_tier in _NATIVE_22K_TIERS else 0.85)
+    )
+    engine = get_engine(normalized_tier)
     t0 = time.perf_counter()
 
     audio, synth_latency_ms = engine.synthesize(
         text=req.input,
         lang=req.lang,
         speaker=req.voice,
-        speed=req.speed,
+        speed=resolved_speed,
     )
     total_time_ms = (time.perf_counter() - t0) * 1000
     duration_sec = len(audio) / engine.sampling_rate

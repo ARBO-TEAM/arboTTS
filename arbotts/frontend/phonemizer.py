@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,6 +12,7 @@ from typing import Any
 
 import numpy as np
 
+from arbotts.frontend.en_lexicon import split_id_en_affix
 from arbotts.frontend.lexicon import resolve_indonesian_phonemes
 
 logger = logging.getLogger("arbotts.frontend")
@@ -105,12 +107,177 @@ class EspeakFrontend:
 
 _FRONTEND = EspeakFrontend()
 
+# Safe EN-US IPA -> ID-compatible IPA projection preserving affricates and diphthongs
+# (tʃ, dʒ, ʃ, iː, uː, eɪ, aɪ, oʊ, aʊ stay intact).
+_SAFE_EN_TO_ID_IPA: tuple[tuple[str, str], ...] = (
+    ("ɾ", "t"),
+    ("ᵻ", "i"),
+    ("ð", "d"),
+    ("θ", "t"),
+    ("ɹ", "r"),
+    ("ɚ", "ər"),
+    ("ɜː", "əː"),
+    ("ɜ", "ə"),
+    ("ɒ", "ɔ"),
+    ("ɑː", "a"),
+    ("ɑ", "a"),
+    ("ʌ", "a"),
+)
+
+_OUTER_PUNCT_RE = re.compile(r"^([^\w]*)(.*?)([^\w]*)$")
+_CLAUSE_SPLIT_RE = re.compile(r"(?<=[,;:.!?])\s+")
+
+
+@dataclass(frozen=True)
+class _TokenPiece:
+    text: str
+    is_en: bool
+    leading_punct: str = ""
+    trailing_punct: str = ""
+    join_prev: bool = False
+
+
+def _project_en_ipa(phonemes: str) -> str:
+    """Project English-only IPA symbols into Indonesian-compatible IPA equivalents."""
+    out = phonemes
+    for src, dst in _SAFE_EN_TO_ID_IPA:
+        out = out.replace(src, dst)
+    return out
+
+
+def _tokenize_bilingual(text: str) -> list[_TokenPiece]:
+    """Tokenize text into Indonesian and English pieces preserving punctuation and affixes."""
+    pieces: list[_TokenPiece] = []
+    for raw_tok in text.split():
+        match = _OUTER_PUNCT_RE.match(raw_tok)
+        if not match or not match.group(2):
+            pieces.append(_TokenPiece(text=raw_tok, is_en=False))
+            continue
+        lead, core, trail = match.group(1), match.group(2), match.group(3)
+        parts = split_id_en_affix(core)
+        last_idx = len(parts) - 1
+        for idx, (part_text, is_en) in enumerate(parts):
+            pieces.append(
+                _TokenPiece(
+                    text=part_text,
+                    is_en=is_en,
+                    leading_punct=lead if idx == 0 else "",
+                    trailing_punct=trail if idx == last_idx else "",
+                    join_prev=idx > 0,
+                )
+            )
+    return pieces
+
+
+def _split_id_segments(text: str) -> list[str]:
+    """Split Indonesian text into clause/punctuation-separated segments for alignment recovery."""
+    segments: list[str] = []
+    for clause in _CLAUSE_SPLIT_RE.split(text):
+        clause = clause.strip()
+        if not clause:
+            continue
+        buf: list[str] = []
+        for tok in clause.split():
+            if not any(ch.isalnum() for ch in tok):
+                if buf:
+                    segments.append(" ".join(buf))
+                    buf = []
+                segments.append(tok)
+            else:
+                buf.append(tok)
+        if buf:
+            segments.append(" ".join(buf))
+    return segments
+
+
+def _phonemize_id_run(text: str, voice: str = "id") -> str:
+    """Phonemize an Indonesian span and always apply lexical pepet/taling resolution."""
+    raw_phon = _FRONTEND.phonemize(text, voice)
+    words = text.split()
+    phon_words = raw_phon.split()
+    if not words:
+        return raw_phon
+    if len(words) == len(phon_words):
+        return " ".join(
+            resolve_indonesian_phonemes(w, ph)
+            for w, ph in zip(words, phon_words)
+        )
+
+    # Alignment mismatch (e.g., standalone punctuation or hyphen expansion):
+    # recover per-segment and fall back to per-word so lexicon rules are never skipped.
+    resolved_segments: list[str] = []
+    for seg in _split_id_segments(text):
+        seg_words = seg.split()
+        if len(seg_words) == 1 and not any(ch.isalnum() for ch in seg_words[0]):
+            seg_ph = _FRONTEND.phonemize(seg, voice).strip()
+            if seg_ph:
+                resolved_segments.append(seg_ph)
+            continue
+
+        seg_ph = _FRONTEND.phonemize(seg, voice)
+        seg_ph_words = seg_ph.split()
+        if len(seg_words) == len(seg_ph_words):
+            resolved_segments.append(
+                " ".join(
+                    resolve_indonesian_phonemes(w, ph)
+                    for w, ph in zip(seg_words, seg_ph_words)
+                )
+            )
+            continue
+
+        for w in seg_words:
+            w_ph = _FRONTEND.phonemize(w, voice).strip()
+            if w_ph:
+                resolved_segments.append(resolve_indonesian_phonemes(w, w_ph))
+
+    return " ".join(resolved_segments)
+
+
+def _phonemize_id_bilingual(text: str, voice: str = "id") -> str:
+    """Phonemize Indonesian text with automatic English code-switching support."""
+    pieces = _tokenize_bilingual(text)
+    if not any(p.is_en for p in pieces):
+        return _phonemize_id_run(text, voice)
+
+    runs: list[tuple[bool, list[_TokenPiece]]] = []
+    for piece in pieces:
+        if runs and runs[-1][0] == piece.is_en:
+            runs[-1][1].append(piece)
+        else:
+            runs.append((piece.is_en, [piece]))
+
+    out_parts: list[str] = []
+    for is_en_run, run_pieces in runs:
+        run_text = ""
+        for idx, p in enumerate(run_pieces):
+            piece_str = f"{p.leading_punct}{p.text}{p.trailing_punct}"
+            if idx == 0:
+                run_text = piece_str
+            elif p.join_prev:
+                run_text += piece_str
+            else:
+                run_text += " " + piece_str
+
+        if is_en_run:
+            run_phon = _project_en_ipa(_FRONTEND.phonemize(run_text, "en-us"))
+        else:
+            run_phon = _phonemize_id_run(run_text, voice)
+
+        if not run_phon:
+            continue
+        if out_parts and run_pieces[0].join_prev:
+            out_parts[-1] = out_parts[-1] + run_phon
+        else:
+            out_parts.append(run_phon)
+
+    return " ".join(out_parts)
+
 
 def text_to_phoneme_ids(text: str, table: PhonemeTable, lang: str = "id") -> np.ndarray:
     """Convert text string into phoneme token IDs for ONNX model.
 
     Supports:
-    - 'id' (Indonesian, default)
+    - 'id' (Indonesian with automatic English code-switching, default)
     - 'en' (English / en-us)
     """
     clean = text.strip()
@@ -119,14 +286,7 @@ def text_to_phoneme_ids(text: str, table: PhonemeTable, lang: str = "id") -> np.
 
     voice = LANG_TO_ESPEAK.get(lang.lower(), table.espeak_voice)
     if lang.lower() in ("id", "indonesia", "indonesian"):
-        raw_phon = _FRONTEND.phonemize(clean, voice)
-        words = clean.split()
-        phon_words = raw_phon.split()
-        if words and len(words) == len(phon_words):
-            raw_phon = " ".join(
-                resolve_indonesian_phonemes(w, ph)
-                for w, ph in zip(words, phon_words)
-            )
+        raw_phon = _phonemize_id_bilingual(clean, voice)
     else:
         raw_phon = _FRONTEND.phonemize(clean, voice)
     phonemes = list(unicodedata.normalize("NFD", raw_phon))

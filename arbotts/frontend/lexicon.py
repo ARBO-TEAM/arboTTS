@@ -15,8 +15,8 @@ import re
 # Words ending in open 'e' are always taling in Indonesian phonology
 # (KBBI: vokal e pada suku kata terbuka di akhir kata selalu dieja taling /e/)
 OPEN_E_EXCEPTIONS = frozenset([
-    "sate", "tempe", "sore", "kafe", "jahe", "lele", "tante", "kue", "kode",
-    "mode", "ide", "tape", "toge", "onde", "bemo", "sate-sate", "tempe-tempe"
+    "sate", "tempe", "sore", "kafe", "cafe", "jahe", "lele", "tante", "kue", "kode",
+    "mode", "ide", "tape", "toge", "onde", "bemo", "oke", "gue", "sate-sate", "tempe-tempe"
 ])
 
 _ENGLISH_SILENT_E_WORDS = frozenset([
@@ -37,14 +37,14 @@ PEPET_ROOTS = frozenset([
     "tekan", "menekan", "ditekan", "tekanan", "renang", "berenang", "perenang",
     "senin", "selasa", "kemarin", "sebentar", "sekarang", "selamat", "semoga",
     "selalu", "semua", "seperti", "sedang", "sendiri", "sembilan", "sepuluh",
-    "sebelas", "seratus", "seribu", "sedikit", "tersebut", "pemerintah", "negeri",
+    "sebelas", "sebelum", "seratus", "seribu", "sedikit", "tersebut", "pemerintah", "negeri",
 
     # Core vocabulary
     "beras", "kera", "tepi", "teman", "lezat", "dekat", "besar", "cepat",
     "tepat", "berat", "lebat", "tebal", "gelap", "terang", "tenang", "senang",
     "selat", "tepuk", "remuk", "belut", "semut", "leher", "lemah", "kering",
     "keluar", "kembali", "kertas", "kepala", "kelapa", "keluarga", "belum",
-    "benar", "benci", "benda", "bengkok", "bentak", "bentang", "bentuk",
+    "benar", "bener", "benci", "benda", "bengkok", "bentak", "bentang", "bentuk",
     "berani", "berapa", "berkas", "berkat", "bersih", "betul", "cegah",
     "cekik", "celaka", "celana", "cemburu", "cemas", "cengkeram", "cerah",
     "cerita", "cermat", "cermin", "derajat", "deras", "derita", "dermaga",
@@ -57,6 +57,7 @@ PEPET_ROOTS = frozenset([
     "kendaraan", "kendur", "kental", "kentang", "kentut", "kenyal", "kenyang",
     "kepada", "kepal", "keping", "kepiting", "kepul", "kerak", "keramas",
     "keranjang", "kerbau", "kerikil", "keringat", "keripik", "keris", "keriting",
+    "kerja", "bekerja", "pekerja", "pekerjaan", "mengerjakan", "dikerjakan",
     "kerudung", "kerumun", "kesal", "kesan", "kesatria", "ketam", "ketat",
     "ketemu", "ketik", "ketika", "ketua", "ketuk", "ketupat", "lebah", "lebam",
     "lebar", "lebih", "lecut", "ledak", "lega", "legam", "lekat", "lekuk", "lelah",

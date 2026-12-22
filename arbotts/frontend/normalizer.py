@@ -68,6 +68,23 @@ _ID_ACRONYM_MAP: dict[str, str] = {
     "PT": "pe te",
     "IDR": "i de er",
     "USD": "yu es de",
+    "CI": "si ai",
+    "CD": "si di",
+    "PR": "pi ar",
+    "QA": "kiu e",
+    "DB": "di bi",
+    "OS": "o es",
+    "IT": "ai ti",
+    "HR": "ha er",
+    "CPU": "si pi yu",
+    "GPU": "ji pi yu",
+    "RAM": "ram",
+    "SDK": "es de ka",
+    "CLI": "si el ai",
+    "SQL": "es kiu el",
+    "CSV": "si es vi",
+    "KPI": "ke pi ai",
+    "SLA": "es el e",
 }
 _ID_ACRONYM_RE = re.compile(
     r"\b(" + "|".join(sorted(_ID_ACRONYM_MAP, key=len, reverse=True)) + r")\b"
