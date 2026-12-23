@@ -40,6 +40,7 @@ from arbotts.frontend.phonemizer import (
     EOS_ID,
     PAD_ID,
     _phonemize_id_bilingual,
+    _tokenize_bilingual,
     load_phoneme_table,
     text_to_phoneme_ids,
 )
@@ -432,3 +433,69 @@ def test_normalizer_indonesian_second_level_domains():
     assert normalize_id_text("kampus.ac.id") == "kampus dot a ce dot aidi"
     assert normalize_id_text("organisasi.or.id") == "organisasi dot o er dot aidi"
     assert normalize_id_text("riskuna.id") == "riskuna dot aidi"
+
+
+def test_bilingual_phrasal_verbs_and_contextual_particles():
+    cases = [
+        ("Silakan sign up dulu ya.", "sˈaɪn ˈap"),
+        ("Silakan sign in ke akun Anda.", "sˈaɪn ˈɪn"),
+        ("Silakan log in dulu.", "lˈɔɡ ˈɪn"),
+        ("Jangan lupa log out setelah selesai.", "lˈɔɡ ˈaʊt"),
+        ("Ayo check out sekarang.", "tʃˈɛk ˈaʊt"),
+        ("Klik add to cart untuk membeli.", "ˈæd tə kˈart"),
+        ("Buka menu drop down di atas.", "drˈap dˈaʊn"),
+        ("Kita follow up besok pagi.", "fˈaloʊ ˈap"),
+        ("Barang ini sedang out of stock.", "ˌaʊtəv stˈak"),
+        ("Pilih save as untuk menyimpan.", "sˈeɪv æz"),
+        ("Jadwal one on one jam tiga.", "wˈan ˈɔn wˌan"),
+        ("Silakan top up saldo Anda.", "tˈap ˈap"),
+        ("Pilih opt in untuk promo.", "ˈapt ˈɪn"),
+        ("Gunakan search bar, side bar, dan nav bar.", "sˈəːtʃ bˈar"),
+        ("Kami buka pre order hari ini.", "prˈiː ˈɔːrdər"),
+    ]
+    for sentence, expected_ipa in cases:
+        ph = _phonemize_id_bilingual(sentence, "id")
+        assert expected_ipa in ph, f"{sentence!r} -> {ph!r} missing {expected_ipa!r}"
+
+    chain_pieces = [(p.text.lower(), p.is_en) for p in _tokenize_bilingual("Silakan log in to akun.")]
+    assert ("log", True) in chain_pieces
+    assert ("in", True) in chain_pieces
+    assert ("to", True) in chain_pieces
+
+
+def test_bilingual_ai_tech_ui_lexicon_phrases():
+    cases = [
+        ("Proyek ini bersifat open source.", "ˈoʊpən sˈɔːrs"),
+        ("Belajar machine learning di kampus.", "məʃˈiːn lˈəːnɪŋ"),
+        ("Riset deep learning terus maju.", "dˈiːp lˈəːnɪŋ"),
+        ("Kita lakukan fine tuning model.", "fˈaɪn tˈuːnɪŋ"),
+        ("Fitur auto complete sangat membantu.", "ˈɔːtoʊ kəmplˈiːt"),
+        ("Tekan toggle switch di pojok.", "tˈaɡəl swˈɪtʃ"),
+        ("Promo flash sale mulai malam ini.", "flˈæʃ sˈeɪl"),
+        ("Tim front end sedang rapat.", "frˈant ˈɛnd"),
+        ("Produk best seller cepat habis.", "bˈɛst sˈɛlər"),
+    ]
+    for sentence, expected_ipa in cases:
+        ph = _phonemize_id_bilingual(sentence, "id")
+        assert expected_ipa in ph, f"{sentence!r} -> {ph!r} missing {expected_ipa!r}"
+
+
+def test_contextual_homograph_safety_for_mode_top_and_indonesian_sentences():
+    for phrase in ("dark mode", "light mode", "night mode", "silent mode", "safe mode"):
+        ph = _phonemize_id_bilingual(f"Aktifkan {phrase} sekarang.", "id")
+        assert "mˈoʊd" in ph, f"{phrase!r} -> {ph!r} should use English mode"
+
+    id_mode = _phonemize_id_bilingual("Mode gelap di ponsel ini sangat nyaman.", "id")
+    assert "mˈode" in id_mode
+    assert "mˈoʊd" not in id_mode
+    assert not any(p.is_en for p in _tokenize_bilingual("Mode gelap di ponsel ini"))
+
+    punct_mode = _phonemize_id_bilingual("Sudah ready, mode gelap aktif.", "id")
+    assert "mˈode" in punct_mode
+    assert "mˈoʊd" not in punct_mode
+
+    assert not any(p.is_en for p in _tokenize_bilingual("Baju top ini bagus"))
+    assert not any(p.is_en for p in _tokenize_bilingual("Tolong isi data pribadi"))
+    assert not any(p.is_en for p in _tokenize_bilingual("Kami main bola"))
+    assert "dˈata" in _phonemize_id_bilingual("Tolong isi data pribadi", "id")
+    assert "mˈaɪn bˈola" in _phonemize_id_bilingual("Kami main bola", "id")

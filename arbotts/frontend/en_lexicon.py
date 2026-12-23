@@ -334,6 +334,18 @@ _RAW_EN_CODE_SWITCH_WORDS: frozenset[str] = frozenset({
     "component", "components", "grid", "flex", "responsive", "darkmode",
     "basic", "standard", "premium", "pro", "enterprise", "starter", "trial",
     "freemium", "unlimited", "max", "lite", "studio",
+    "source", "sources", "machine", "machines", "learn", "learning", "learned",
+    "complete", "completed", "completing", "toggle", "toggled", "sale",
+    "tune", "tuning", "tuned", "silent", "front", "warm", "roll", "hand",
+    "pop", "opt", "seller", "sellers", "shot", "shots",
+    "one", "two", "three", "four", "five", "zero",
+    "out", "down", "off", "up", "away",
+    "splash", "lock", "locks", "locked", "unlock", "unlocked",
+    "nav", "toolbar", "searchbar", "autocomplete", "autosave", "autoplay",
+    "autoreply", "screenshare", "voicenote", "flashsale", "bestseller",
+    "preorder", "topup", "followup", "cleanup", "scaleup", "warmup",
+    "rollout", "handoff", "opensource", "realtime", "lightmode", "nightmode",
+    "safemode",
 
     # Time, place, everyday nouns
     "today", "tomorrow", "yesterday", "tonight", "morning", "afternoon", "evening",
