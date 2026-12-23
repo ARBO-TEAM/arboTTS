@@ -85,11 +85,104 @@ _ID_ACRONYM_MAP: dict[str, str] = {
     "CSV": "si es vi",
     "KPI": "ke pi ai",
     "SLA": "es el e",
+    # Tech/audio/web acronyms
+    "TTS": "te te es",
+    "DSP": "de es pe",
+    "WER": "we e er",
+    "CER": "ce e er",
+    "RTF": "er te ef",
+    "ASR": "a es er",
+    "LLM": "el el em",
+    "NLP": "en el pi",
+    "ML": "em el",
+    "HTTP": "ha te te pe",
+    "HTTPS": "ha te te pe es",
+    "DNS": "de en es",
+    "HTML": "ha te em el",
+    "CSS": "si es es",
+    "JSON": "jeison",
+    "ONNX": "oniks",
+    "WASM": "wasem",
+    "SSH": "es es ha",
+    "VPN": "vi pi en",
+    "IP": "ai pi",
+    "TCP": "ti si pi",
+    "UDP": "yu di pi",
+    "IO": "ai o",
+    "FP32": "ef pe tiga puluh dua",
+    "FP16": "ef pe enam belas",
+    "LCD": "el si di",
+    "WIFI": "waifai",
+    "NPU": "en pi yu",
+    "TPU": "ti pi yu",
+    # Indonesian public/service acronyms
+    "UMKM": "u em ka em",
+    "BPJS": "be pe je es",
+    "BMKG": "be em ka ge",
+    "KTP": "ka te pe",
+    "NIK": "nik",
+    "NPWP": "en pe we pe",
+    "PNS": "pe en es",
+    "BUMN": "be u em en",
+    "BUMD": "be u em de",
+    "BKD": "be ka de",
+    "LPPM": "el pe pe em",
+    "UUD": "u u de",
+    "RI": "er i",
+    "NKRI": "en ka er i",
+    "DPR": "de pe er",
+    "KPK": "ka pe ka",
+    "OJK": "o je ka",
+    "BI": "be i",
+    "PLN": "pe el en",
+    "PDAM": "pe de a em",
+    "RSUD": "er es u de",
+    "SPBU": "es pe be u",
+    "COD": "ce o de",
+    "PPN": "pe pe en",
+    "KAI": "ka a i",
+    "MRT": "em er te",
+    "LRT": "el er te",
+    "KRL": "ka er el",
+    "WHO": "we ha o",
+    "PBB": "pe be be",
+    "ASN": "a es en",
+    "SDM": "es de em",
+    "SOP": "es o pe",
+    "SIM": "sim",
+    "PIN": "pin",
+    "KPU": "ka pe u",
+    "TNI": "te en i",
 }
 _ID_ACRONYM_RE = re.compile(
     r"\b(" + "|".join(sorted(_ID_ACRONYM_MAP, key=len, reverse=True)) + r")\b"
 )
 _ID_SLASH_ACRONYM_RE = re.compile(r"\b([A-Z]{1,6})/(?=[A-Z]{1,6}\b)")
+
+_ID_CONSONANT_LETTER_NAMES: dict[str, str] = {
+    "B": "be",
+    "C": "ce",
+    "D": "de",
+    "F": "ef",
+    "G": "ge",
+    "H": "ha",
+    "J": "je",
+    "K": "ka",
+    "L": "el",
+    "M": "em",
+    "N": "en",
+    "P": "pe",
+    "Q": "kiu",
+    "R": "er",
+    "S": "es",
+    "T": "te",
+    "V": "ve",
+    "W": "we",
+    "X": "eks",
+    "Y": "ye",
+    "Z": "zet",
+}
+_ID_ZERO_VOWEL_ACRONYM_RE = re.compile(r"\b([BCDFGHJKLMNPQRSTVWXYZ]{2,4})\b")
 
 # Case-insensitive Indonesian tech/business loanwords mapped to phonetic spellings
 _ID_LOANWORD_MAP: dict[str, str] = {
@@ -155,6 +248,10 @@ _ID_LOANWORD_RE = re.compile(
 )
 
 _ID_DOMAIN_SUFFIX_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(\w+)\.co\.id\b", flags=re.IGNORECASE), r"\1 dot ko dot aidi"),
+    (re.compile(r"(\w+)\.go\.id\b", flags=re.IGNORECASE), r"\1 dot go dot aidi"),
+    (re.compile(r"(\w+)\.ac\.id\b", flags=re.IGNORECASE), r"\1 dot a ce dot aidi"),
+    (re.compile(r"(\w+)\.or\.id\b", flags=re.IGNORECASE), r"\1 dot o er dot aidi"),
     (re.compile(r"(\w+)\.id\b", flags=re.IGNORECASE), r"\1 dot aidi"),
     (re.compile(r"(\w+)\.com\b", flags=re.IGNORECASE), r"\1 dot kom"),
 )
@@ -167,6 +264,10 @@ def normalize_id_loanwords(text: str) -> str:
         t = pattern.sub(repl, t)
     t = _ID_SLASH_ACRONYM_RE.sub(r"\1 ", t)
     t = _ID_ACRONYM_RE.sub(lambda m: _ID_ACRONYM_MAP[m.group(0)], t)
+    t = _ID_ZERO_VOWEL_ACRONYM_RE.sub(
+        lambda m: " ".join(_ID_CONSONANT_LETTER_NAMES[ch] for ch in m.group(1)),
+        t,
+    )
     t = _ID_LOANWORD_RE.sub(lambda m: _ID_LOANWORD_MAP[m.group(0).lower()], t)
     return t
 

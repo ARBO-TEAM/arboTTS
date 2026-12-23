@@ -245,7 +245,7 @@ def test_normalizer_hyphenated_stems_slash_acronyms_and_versi_dedup():
     assert normalize_id_text("CI/CD") == "si ai si di"
     assert normalize_id_text("UI/UX") == "yu ai yu eks"
     assert normalize_id_text("I/O") == "I O"
-    assert normalize_id_text("TCP/IP") == "TCP IP"
+    assert normalize_id_text("TCP/IP") == "ti si pi ai pi"
     assert normalize_id_text("CI/CD/QA") == "si ai si di kiu e"
     assert normalize_id_text("Bapak/Ibu") == "Bapak/Ibu"
 
@@ -320,3 +320,115 @@ def test_bilingual_frontend_five_regression_sentences(omar_table):
         assert ids.dtype == np.int64
         assert int(ids[0]) == BOS_ID and int(ids[-1]) == EOS_ID
         assert len(_decode_ids(ids, omar_table)) > 10
+
+
+def test_normalizer_expanded_tech_and_public_acronyms():
+    tech_cases = {
+        "TTS": "te te es",
+        "DSP": "de es pe",
+        "WER": "we e er",
+        "CER": "ce e er",
+        "RTF": "er te ef",
+        "ASR": "a es er",
+        "LLM": "el el em",
+        "NLP": "en el pi",
+        "ML": "em el",
+        "HTTP": "ha te te pe",
+        "HTTPS": "ha te te pe es",
+        "DNS": "de en es",
+        "HTML": "ha te em el",
+        "CSS": "si es es",
+        "JSON": "jeison",
+        "ONNX": "oniks",
+        "WASM": "wasem",
+        "SSH": "es es ha",
+        "VPN": "vi pi en",
+        "IP": "ai pi",
+        "TCP": "ti si pi",
+        "UDP": "yu di pi",
+        "IO": "ai o",
+        "FP32": "ef pe tiga puluh dua",
+        "FP16": "ef pe enam belas",
+        "LCD": "el si di",
+        "WIFI": "waifai",
+        "NPU": "en pi yu",
+        "TPU": "ti pi yu",
+    }
+    for raw, expected in tech_cases.items():
+        assert normalize_id_text(raw) == expected, f"{raw} -> {normalize_id_text(raw)!r}"
+
+    public_cases = {
+        "UMKM": "u em ka em",
+        "BPJS": "be pe je es",
+        "BMKG": "be em ka ge",
+        "KTP": "ka te pe",
+        "NIK": "nik",
+        "NPWP": "en pe we pe",
+        "PNS": "pe en es",
+        "BUMN": "be u em en",
+        "BUMD": "be u em de",
+        "BKD": "be ka de",
+        "LPPM": "el pe pe em",
+        "UUD": "u u de",
+        "RI": "er i",
+        "NKRI": "en ka er i",
+        "DPR": "de pe er",
+        "KPK": "ka pe ka",
+        "OJK": "o je ka",
+        "BI": "be i",
+        "PLN": "pe el en",
+        "PDAM": "pe de a em",
+        "RSUD": "er es u de",
+        "SPBU": "es pe be u",
+        "COD": "ce o de",
+        "PPN": "pe pe en",
+        "KAI": "ka a i",
+        "MRT": "em er te",
+        "LRT": "el er te",
+        "KRL": "ka er el",
+        "WHO": "we ha o",
+        "PBB": "pe be be",
+        "ASN": "a es en",
+        "SDM": "es de em",
+        "SOP": "es o pe",
+        "SIM": "sim",
+        "PIN": "pin",
+        "KPU": "ka pe u",
+        "TNI": "te en i",
+    }
+    for raw, expected in public_cases.items():
+        assert normalize_id_text(raw) == expected, f"{raw} -> {normalize_id_text(raw)!r}"
+
+    assert normalize_id_text("Model ONNX FP32 dan FP16 berjalan di NPU") == (
+        "Model oniks ef pe tiga puluh dua dan ef pe enam belas berjalan di en pi yu"
+    )
+
+
+def test_normalizer_zero_vowel_fallback_and_vowel_word_guard():
+    fallback_cases = {
+        "TLS": "te el es",
+        "SSL": "es es el",
+        "PNG": "pe en ge",
+        "BSSN": "be es es en",
+        "SVG": "es ve ge",
+        "RGB": "er ge be",
+        "PHP": "pe ha pe",
+        "MPR": "em pe er",
+        "BNN": "be en en",
+    }
+    for raw, expected in fallback_cases.items():
+        assert normalize_id_text(raw) == expected, f"{raw} -> {normalize_id_text(raw)!r}"
+
+    for word in ("HALO", "PROMO", "GRATIS", "ARBO", "NINA", "OMAR", "DATA"):
+        assert normalize_id_text(word) == word
+
+    assert normalize_id_text("tls ssl png bssn") == "tls ssl png bssn"
+
+
+def test_normalizer_indonesian_second_level_domains():
+    assert normalize_id_text("toko.co.id") == "toko dot ko dot aidi"
+    assert normalize_id_text("bmkg.go.id") == "bmkg dot go dot aidi"
+    assert normalize_id_text("BMKG.go.id") == "be em ka ge dot go dot aidi"
+    assert normalize_id_text("kampus.ac.id") == "kampus dot a ce dot aidi"
+    assert normalize_id_text("organisasi.or.id") == "organisasi dot o er dot aidi"
+    assert normalize_id_text("riskuna.id") == "riskuna dot aidi"
