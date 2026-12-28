@@ -151,6 +151,7 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "basic": "ˈbeɪsɪk",
     "batch": "bæʧ",
     "be": "biː",
+    "bench": "bɛnʧ",
     "benchmark": "ˈbɛnʧmɑɹk",
     "best": "bɛst",
     "better": "ˈbɛtɚ",
@@ -238,9 +239,11 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "endpoint": "ˈɛndpɔɪnt",
     "engine": "ˈɛnʤɪn",
     "error": "ˈɛɹɚ",
+    "espeak": "ˈiːspiːk",
     "event": "ɪˈvɛnt",
     "example": "ɪɡˈzæmpəl",
     "export": "ˈɛkspɔɹt",
+    "face": "feɪs",
     "fail": "feɪl",
     "fallback": "ˈfɔlbæk",
     "fast": "fæst",
@@ -266,6 +269,7 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "gateway": "ˈɡeɪtweɪ",
     "get": "ɡɛt",
     "git": "ɡɪt",
+    "github": "ˈɡɪthʌb",
     "go": "ɡoʊ",
     "good": "ɡʊd",
     "great": "ɡɹeɪt",
@@ -286,6 +290,7 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "host": "hoʊst",
     "hosting": "ˈhoʊstɪŋ",
     "how": "haʊ",
+    "hugging": "ˈhʌɡɪŋ",
     "i": "aɪ",
     "id": "aɪˈdiː",
     "if": "ɪf",
@@ -306,6 +311,8 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "join": "ʤɔɪn",
     "just": "ʤʌst",
     "key": "kiː",
+    "kilobyte": "ˈkɪloʊbaɪt",
+    "kilobytes": "ˈkɪloʊbaɪts",
     "know": "noʊ",
     "language": "ˈlæŋɡwɪʤ",
     "latency": "ˈleɪtənsi",
@@ -333,6 +340,8 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "me": "miː",
     "mechanism": "ˈmɛkənɪzəm",
     "meeting": "ˈmiːtɪŋ",
+    "megabyte": "ˈmɛɡəbaɪt",
+    "megabytes": "ˈmɛɡəbaɪts",
     "memory": "ˈmɛmɚi",
     "merge": "mɜːʤ",
     "message": "ˈmɛsɪʤ",
@@ -518,6 +527,7 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "throughput": "ˈθɹuːpʊt",
     "time": "taɪm",
     "timeout": "ˈtaɪmaʊt",
+    "tiny": "ˈtaɪni",
     "title": "ˈtaɪtəl",
     "to": "tuː",
     "today": "təˈdeɪ",
@@ -544,6 +554,7 @@ _EN_IPA_OVERRIDES: dict[str, str] = {
     "wallet": "ˈwɑlət",
     "we": "wiː",
     "web": "wɛb",
+    "webassembly": "wɛbəˈsɛmbli",
     "webhook": "ˈwɛbhʊk",
     "website": "ˈwɛbsaɪt",
     "welcome": "ˈwɛlkəm",
@@ -890,6 +901,13 @@ def text_to_ipa(text: str, lang: str = "id") -> str:
     for idx, (piece_text, is_en, lead, trail, join_prev) in enumerate(cleaned_pieces):
         if is_en:
             core_ipa = _convert_en_segment(piece_text)
+        elif (
+            join_prev
+            and idx > 0
+            and piece_text.lower() == "ng"
+            and cleaned_pieces[idx - 1][0].lower() == "espeak"
+        ):
+            core_ipa = " ɛnʤiː"
         elif (
             idx + 1 < n
             and cleaned_pieces[idx + 1][1]

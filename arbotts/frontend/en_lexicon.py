@@ -319,6 +319,8 @@ _RAW_EN_CODE_SWITCH_WORDS: frozenset[str] = frozenset({
     "socket", "port", "firewall", "ssl", "tls", "https", "http", "rest", "graphql",
     "plugin", "plugins", "extension", "addon", "module", "modules", "library",
     "framework", "engine", "runtime", "compiler", "bundler", "linter", "formatter",
+    "bench", "espeak", "face", "github", "hugging",
+    "kilobyte", "kilobytes", "megabyte", "megabytes", "webassembly",
     "frontend", "backend", "fullstack", "devops", "infra", "infrastructure",
     "model", "models", "weight", "weights", "checkpoint", "dataset", "datasets",
     "corpus", "train", "training", "finetune", "inference", "eval", "evaluation",

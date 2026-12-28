@@ -158,6 +158,32 @@ def test_arbo_g2p_id_acronym_and_domain_keep_id_phonology():
     assert arbo_g2p.text_to_input_ids("pukul 09:30 WIB di kemenkes.go.id", lang="id", strict=True)[0] == 0
 
 
+def test_arbo_g2p_tech_loanwords_and_acronyms():
+    expected = {
+        "thread": "θɹɛd",
+        "satu thread CPU": "satu θɹɛd si pi ju",
+        "tanpa espeak-ng": "tanpa ˈiːspiːk ɛnʤiː",
+        "Hugging Face": "ˈhʌɡɪŋ feɪs",
+        "WebAssembly": "wɛbəˈsɛmbli",
+        "megabyte": "ˈmɛɡəbaɪt",
+        "kilobyte": "ˈkɪloʊbaɪt",
+        "GitHub": "ˈɡɪthʌb",
+        "Bench Indonesia": "bɛnʧ indonesia",
+        "Arbo Nano Tiny": "arbo nano ˈtaɪni",
+        "G2P": "ʤi tu pi",
+    }
+    tok = arbo_g2p.load_tokenizer()
+    symbols = tok["symbols"]
+    for phrase, want_ipa in expected.items():
+        got_ipa = arbo_g2p.text_to_ipa(phrase, lang="id")
+        assert got_ipa == want_ipa, f"{phrase!r}: got {got_ipa!r}, want {want_ipa!r}"
+        assert not re.search(r"\d", got_ipa), f"raw digit in {got_ipa!r}"
+        assert all(ch in symbols for ch in got_ipa), f"OOV char in {got_ipa!r}"
+        ids = arbo_g2p.text_to_input_ids(phrase, lang="id", strict=True)
+        assert ids[0] == 0 and ids[-1] == 0
+        assert len(ids) == len(got_ipa) + 2
+
+
 def test_arbo_g2p_zero_gpl_imports():
     script = (
         f"import sys; sys.path.insert(0, {str(REPO_ROOT)!r}); "

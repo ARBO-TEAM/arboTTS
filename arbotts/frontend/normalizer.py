@@ -115,6 +115,8 @@ _ID_ACRONYM_MAP: dict[str, str] = {
     "WIFI": "waifai",
     "NPU": "en pi yu",
     "TPU": "ti pi yu",
+    "G2P": "ji tu pi",
+    "NG": "en ji",
     # Indonesian public/service acronyms
     "UMKM": "u em ka em",
     "BPJS": "be pe je es",
