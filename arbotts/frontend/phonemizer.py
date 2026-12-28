@@ -6,13 +6,19 @@ import json
 import logging
 import re
 import unicodedata
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from arbotts.frontend.en_lexicon import split_id_en_affix
+from arbotts.frontend.bilingual import (
+    _EN_CONTEXT_PARTICLES,
+    _TokenPiece,
+    _no_punct_between,
+    _promote_contextual_en_pieces,
+    _tokenize_bilingual,
+)
 from arbotts.frontend.lexicon import resolve_indonesian_phonemes
 
 logger = logging.getLogger("arbotts.frontend")
@@ -124,7 +130,6 @@ _SAFE_EN_TO_ID_IPA: tuple[tuple[str, str], ...] = (
     ("ʌ", "a"),
 )
 
-_OUTER_PUNCT_RE = re.compile(r"^([^\w]*)(.*?)([^\w]*)$")
 _CLAUSE_SPLIT_RE = re.compile(r"(?<=[,;:.!?])\s+")
 
 _ID_PREFIX_IPA: dict[str, str] = {
@@ -146,19 +151,6 @@ _ID_PREFIX_IPA: dict[str, str] = {
     "peny": "pəɲ",
 }
 
-_EN_CONTEXT_PARTICLES: frozenset[str] = frozenset({
-    "in", "on", "to", "of", "as", "at", "by", "bar", "pre",
-})
-
-
-@dataclass(frozen=True)
-class _TokenPiece:
-    text: str
-    is_en: bool
-    leading_punct: str = ""
-    trailing_punct: str = ""
-    join_prev: bool = False
-
 
 def _project_en_ipa(phonemes: str) -> str:
     """Project English-only IPA symbols into Indonesian-compatible IPA equivalents."""
@@ -166,83 +158,6 @@ def _project_en_ipa(phonemes: str) -> str:
     for src, dst in _SAFE_EN_TO_ID_IPA:
         out = out.replace(src, dst)
     return out
-
-
-def _no_punct_between(left: _TokenPiece, right: _TokenPiece) -> bool:
-    return not left.trailing_punct and not right.leading_punct
-
-
-def _promote_contextual_en_pieces(pieces: list[_TokenPiece]) -> list[_TokenPiece]:
-    """Promote contextual English particles and homographs adjacent to English tokens."""
-    n = len(pieces)
-    if n < 2:
-        return pieces
-
-    promoted = list(pieces)
-    for _ in range(2):
-        changed = False
-        next_pieces = list(promoted)
-        for i, piece in enumerate(promoted):
-            if piece.is_en:
-                continue
-            low = piece.text.lower()
-            has_left_en = (
-                i > 0
-                and promoted[i - 1].is_en
-                and _no_punct_between(promoted[i - 1], piece)
-            )
-            has_right_en = (
-                i + 1 < n
-                and promoted[i + 1].is_en
-                and _no_punct_between(piece, promoted[i + 1])
-            )
-
-            should_promote = False
-            if low in _EN_CONTEXT_PARTICLES and (has_left_en or has_right_en):
-                should_promote = True
-            elif low == "mode" and has_left_en:
-                should_promote = True
-            elif (
-                low == "top"
-                and i + 1 < n
-                and promoted[i + 1].text.lower() == "up"
-                and _no_punct_between(piece, promoted[i + 1])
-            ):
-                should_promote = True
-
-            if should_promote:
-                next_pieces[i] = replace(piece, is_en=True)
-                changed = True
-
-        promoted = next_pieces
-        if not changed:
-            break
-
-    return promoted
-
-
-def _tokenize_bilingual(text: str) -> list[_TokenPiece]:
-    """Tokenize text into Indonesian and English pieces preserving punctuation and affixes."""
-    pieces: list[_TokenPiece] = []
-    for raw_tok in text.split():
-        match = _OUTER_PUNCT_RE.match(raw_tok)
-        if not match or not match.group(2):
-            pieces.append(_TokenPiece(text=raw_tok, is_en=False))
-            continue
-        lead, core, trail = match.group(1), match.group(2), match.group(3)
-        parts = split_id_en_affix(core)
-        last_idx = len(parts) - 1
-        for idx, (part_text, is_en) in enumerate(parts):
-            pieces.append(
-                _TokenPiece(
-                    text=part_text,
-                    is_en=is_en,
-                    leading_punct=lead if idx == 0 else "",
-                    trailing_punct=trail if idx == last_idx else "",
-                    join_prev=idx > 0,
-                )
-            )
-    return _promote_contextual_en_pieces(pieces)
 
 
 def _split_id_segments(text: str) -> list[str]:

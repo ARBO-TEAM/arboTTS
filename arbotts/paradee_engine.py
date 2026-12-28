@@ -18,65 +18,26 @@ import numpy as np
 import onnxruntime as ort
 import soundfile as sf
 
+from arbotts.frontend.lexicon import KNOWN_TALING, PEPET_PREFIXES, PEPET_ROOTS
+
 logger = logging.getLogger("arbotts.paradee")
 
-# Known Indonesian words where 'e' is taling /e/
-KNOWN_TALING = frozenset([
-    "bebek", "meja", "sore", "capek", "sate", "tempe", "lele", "tante",
-    "nenek", "kakek", "kolega", "model", "modern", "konser", "paket", "tiket",
-    "presiden", "hotel", "kafe", "periode", "tema", "teks", "pesta", "desa",
-    "daerah", "merah", "lewat", "pena", "belok", "tenda", "level", "elemen",
-    "kue", "kode", "mode", "ide", "tape", "toge", "onde", "bemo"
-])
+_PARADEE_ID_DIGRAPHS: dict[str, str] = {
+    "ng": "ŋ",
+    "ny": "ɲ",
+    "sy": "ʃ",
+    "kh": "x",
+    "ai": "aj",
+    "au": "aw",
+    "oi": "oj",
+}
 
-# Native roots where penultimate 'e' is pepet /ə/
-PEPET_ROOTS = frozenset([
-    "dengan", "penuh", "beli", "membeli", "dibeli", "pembeli", "pembelian",
-    "beri", "memberi", "diberi", "pemberian", "temu", "bertemu", "menemui",
-    "kenal", "mengenal", "dikenal", "terkenal", "pegang", "memegang", "dipegang",
-    "tekan", "menekan", "ditekan", "tekanan", "renang", "berenang", "perenang",
-    "senin", "selasa", "kemarin", "sebentar", "sekarang", "selamat", "semoga",
-    "selalu", "semua", "seperti", "sedang", "sendiri", "sembilan", "sepuluh",
-    "sebelas", "seratus", "seribu", "sedikit", "tersebut", "pemerintah", "negeri",
-    "beras", "kera", "tepi", "teman", "lezat", "dekat", "besar", "cepat",
-    "tepat", "berat", "lebat", "tebal", "gelap", "terang", "tenang", "senang",
-    "selat", "tepuk", "remuk", "belut", "semut", "leher", "lemah", "kering",
-    "keluar", "kembali", "kertas", "kepala", "kelapa", "keluarga", "belum",
-    "benar", "benci", "benda", "bengkok", "bentak", "bentang", "bentuk",
-    "berani", "berapa", "berkas", "berkat", "bersih", "betul", "cegah",
-    "cekik", "celaka", "celana", "cemburu", "cemas", "cengkeram", "cerah",
-    "cerita", "cermat", "cermin", "derajat", "deras", "derita", "dermaga",
-    "gedung", "geli", "gempa", "gemetar", "gerak", "geram", "gerbang", "gereja",
-    "gertak", "hela", "hembus", "hening", "hentak", "henti", "jelajah",
-    "jelas", "jelita", "jemput", "jemur", "jendela", "jenderal", "jengkal",
-    "jengkel", "jerapah", "jerat", "jerit", "jeruk", "kelabu", "kelasi",
-    "kelelawar", "keledai", "kelinci", "kelompok", "keluh", "kemari", "kemarau",
-    "kemas", "kembang", "kembar", "kempa", "kempis", "kemudi", "kendali",
-    "kendaraan", "kendur", "kental", "kentang", "kentut", "kenyal", "kenyang",
-    "kepada", "kepal", "keping", "kepiting", "kepul", "kerak", "keramas",
-    "keranjang", "kerbau", "kerikil", "keringat", "keripik", "keris", "keriting",
-    "kerudung", "kerumun", "kesal", "kesan", "kesatria", "ketam", "ketat",
-    "ketemu", "ketik", "ketika", "ketua", "ketuk", "ketupat", "lebah", "lebam",
-    "lebar", "lebih", "lecut", "ledak", "lega", "legam", "lekat", "lekuk", "lelah",
-    "lelaki", "leluasa", "lemak", "lemari", "lembab", "lembar", "lembut",
-    "lempeng", "lencana", "lengah", "lengan", "lengkap", "lengkung", "lenyap",
-    "lepas", "lereng", "lesu", "letak", "letup", "letus", "medan", "megah",
-    "melati", "melarat", "menara", "mendarat", "menit", "mentah", "menteri",
-    "merak", "merang", "merpati", "mesin", "meski", "mesra", "mewah",
-    "neraka", "pedang", "pedas", "pedati", "peduli", "pegawai", "pekan",
-    "pelan", "pelangi", "pelat", "pelatuk", "pelopor", "peluit", "peluk", "peluru",
-    "pematang", "pemeo", "penat", "pendek", "pendekar", "pendeta", "pengantin",
-    "penjara", "perahu", "perak", "perang", "perangkap", "perban", "perca",
-    "percaya", "percik", "perdana", "perempuan", "pergi", "perih", "periksa",
-    "perintah", "peristiwa", "perkara", "perkasa", "perlahan", "perlu",
-    "permaisuri", "pernah", "perosot", "persen", "persis", "pertama", "pertiwi",
-    "perut", "pesan", "pesantren", "pesat", "pesona", "petak", "petang", "petani",
-    "peti", "petik", "petir", "petualang", "petunjuk", "rebah", "rebung", "rebus",
-    "reda", "redam", "redup", "regan", "regang", "regu", "rehat", "rejam", "rekat",
-    "rela", "relung", "remang", "remas", "remeh", "rempah", "remuk", "rencana"
-])
-
-PEPET_PREFIXES = ("ber", "bel", "be", "men", "mem", "meng", "me", "per", "pel", "pe", "ter", "te", "se", "ke")
+_PARADEE_ID_CHARS: dict[str, str] = {
+    "c": "tʃ",
+    "j": "dʒ",
+    "y": "j",
+    "g": "ɡ",
+}
 
 
 def resolve_pepet(w: str) -> str:
@@ -86,6 +47,14 @@ def resolve_pepet(w: str) -> str:
     if w_lower in KNOWN_TALING:
         return w_lower
 
+    # Check longest-first prefixes before PEPET_ROOTS so derived words like
+    # "mengenal" get pepet on both the prefix ("məŋ") and root ("ənal").
+    for pfx in PEPET_PREFIXES:
+        if w_lower.startswith(pfx) and len(w_lower) > len(pfx) + 2:
+            root = w_lower[len(pfx):]
+            pfx_pepet = pfx.replace("e", "ə")
+            return pfx_pepet + resolve_pepet(root)
+
     if w_lower in PEPET_ROOTS:
         chars = list(w_lower)
         vowel_indices = [i for i, c in enumerate(chars) if c in "aeiou"]
@@ -93,15 +62,11 @@ def resolve_pepet(w: str) -> str:
             penult_idx = vowel_indices[-2]
             if chars[penult_idx] == "e":
                 chars[penult_idx] = "ə"
+            elif "e" in chars:
+                chars[chars.index("e")] = "ə"
         elif len(vowel_indices) == 1 and chars[vowel_indices[0]] == "e":
             chars[vowel_indices[0]] = "ə"
         return "".join(chars)
-
-    for pfx in PEPET_PREFIXES:
-        if w_lower.startswith(pfx) and len(w_lower) > len(pfx) + 2:
-            root = w_lower[len(pfx):]
-            pfx_pepet = pfx.replace("e", "ə")
-            return pfx_pepet + resolve_pepet(root)
 
     chars = list(w_lower)
     vowel_indices = [i for i, c in enumerate(chars) if c in "aeiou"]
@@ -120,24 +85,22 @@ def word_to_id_ipa(w: str) -> str:
     if w_lower.endswith("k") and len(w_lower) > 2:
         w_lower = w_lower[:-1] + "ʔ"
 
-    w_lower = w_lower.replace("ng", "ŋ")
-    w_lower = w_lower.replace("ny", "ɲ")
-    w_lower = w_lower.replace("sy", "ʃ")
-    w_lower = w_lower.replace("kh", "x")
-
-    w_lower = w_lower.replace("ai", "aj")
-    w_lower = w_lower.replace("au", "aw")
-    w_lower = w_lower.replace("oi", "oj")
-
-    mapping = {
-        "c": "tʃ",
-        "j": "dʒ",
-        "y": "j",
-        "g": "ɡ",
-    }
-    res = []
-    for ch in w_lower:
-        res.append(mapping.get(ch, ch))
+    # Single-pass scan so inserted glide "j" in diphthongs (aj/oj) is never
+    # re-consumed by single-char j -> dʒ.
+    res: list[str] = []
+    i = 0
+    n = len(w_lower)
+    while i < n:
+        if i + 2 <= n:
+            pair = w_lower[i:i + 2]
+            mapped_pair = _PARADEE_ID_DIGRAPHS.get(pair)
+            if mapped_pair is not None:
+                res.append(mapped_pair)
+                i += 2
+                continue
+        ch = w_lower[i]
+        res.append(_PARADEE_ID_CHARS.get(ch, ch))
+        i += 1
     return "".join(res)
 
 

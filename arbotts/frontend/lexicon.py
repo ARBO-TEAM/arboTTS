@@ -19,6 +19,14 @@ OPEN_E_EXCEPTIONS = frozenset([
     "mode", "ide", "tape", "toge", "onde", "bemo", "oke", "gue", "sate-sate", "tempe-tempe"
 ])
 
+# Known Indonesian words where 'e' is taling /e/ (open-final 'e' + medial/closed taling words)
+KNOWN_TALING = OPEN_E_EXCEPTIONS | frozenset([
+    "bebek", "belok", "capek", "daerah", "desa", "elemen", "hotel", "kakek",
+    "kolega", "konser", "level", "lewat", "meja", "merah", "model", "modern",
+    "nenek", "paket", "pena", "periode", "pesta", "presiden", "teks", "tema",
+    "tenda", "tiket",
+])
+
 _ENGLISH_SILENT_E_WORDS = frozenset([
     "website", "invoice", "code", "commerce", "e-commerce",
     "update", "upgrade", "template", "feature", "release",

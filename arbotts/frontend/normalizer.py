@@ -257,8 +257,8 @@ _ID_DOMAIN_SUFFIX_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
-def normalize_id_loanwords(text: str) -> str:
-    """Normalize Indonesian tech/business loanwords, acronyms, and domain suffixes."""
+def normalize_id_loanwords(text: str, respell_loanwords: bool = True) -> str:
+    """Normalize Indonesian acronyms, domain suffixes, and optionally loanword respellings."""
     t = text
     for pattern, repl in _ID_DOMAIN_SUFFIX_RULES:
         t = pattern.sub(repl, t)
@@ -268,7 +268,8 @@ def normalize_id_loanwords(text: str) -> str:
         lambda m: " ".join(_ID_CONSONANT_LETTER_NAMES[ch] for ch in m.group(1)),
         t,
     )
-    t = _ID_LOANWORD_RE.sub(lambda m: _ID_LOANWORD_MAP[m.group(0).lower()], t)
+    if respell_loanwords:
+        t = _ID_LOANWORD_RE.sub(lambda m: _ID_LOANWORD_MAP[m.group(0).lower()], t)
     return t
 
 
@@ -276,7 +277,7 @@ def _id_digits_to_words(digits: str) -> str:
     return " ".join("kosong" if c == "0" else _ID_ONES[int(c)] for c in digits)
 
 
-def normalize_id_text(text: str) -> str:
+def normalize_id_text(text: str, respell_loanwords: bool = True) -> str:
     """Normalize Indonesian text: expand currency, numbers, dates, punctuation."""
     t = text.strip()
 
@@ -308,14 +309,15 @@ def normalize_id_text(text: str) -> str:
     t = re.sub(r"(?:Rp\.?|rupiah\s*)\s*(\d[\d\.,]*)", _expand_rupiah, t, flags=re.IGNORECASE)
 
     # Version strings: versi v3.0.1 -> versi tiga titik nol titik satu;
-    # standalone v2.7.1 -> fersi dua titik tujuh titik satu
+    # standalone v2.7.1 -> fersi (respell_loanwords=True) or versi (respell_loanwords=False)
     def _expand_version(m: re.Match) -> str:
         prefix = m.group(1) or ""
         parts = m.group(2).split(".")
         num_words = " titik ".join(_id_num_to_words(int(p)) for p in parts)
         if prefix:
             return f"{prefix}{num_words}"
-        return f"fersi {num_words}"
+        version_word = "fersi" if respell_loanwords else "versi"
+        return f"{version_word} {num_words}"
 
     t = re.sub(r"(\bversi\s+)?\bv(\d+(?:\.\d+)+)\b", _expand_version, t, flags=re.IGNORECASE)
 
@@ -402,7 +404,7 @@ def normalize_id_text(text: str) -> str:
     t = re.sub(r"\b\d+\b", _expand_integer, t)
 
     # Normalize loanwords, acronyms, and domain suffixes
-    t = normalize_id_loanwords(t)
+    t = normalize_id_loanwords(t, respell_loanwords=respell_loanwords)
 
     # Clean redundant whitespace
     t = re.sub(r"\s+", " ", t).strip()
@@ -461,8 +463,8 @@ def normalize_en_text(text: str) -> str:
     return t
 
 
-def normalize_text(text: str, lang: str = "id") -> str:
+def normalize_text(text: str, lang: str = "id", respell_loanwords: bool = True) -> str:
     """Normalize text dispatching on language code."""
     if lang.lower().startswith("en"):
         return normalize_en_text(text)
-    return normalize_id_text(text)
+    return normalize_id_text(text, respell_loanwords=respell_loanwords)

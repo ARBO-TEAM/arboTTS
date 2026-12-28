@@ -103,6 +103,7 @@ def main() -> None:
             text=args.text,
             output_path=args.output,
             speed=legacy_speed,
+            lang=args.lang,
         )
         print(f"[ArboTTS Paradee-8M Nano ~8.6MB] Synthesized successfully -> {args.output} (Latency: {latency_ms:.1f}ms, 24 kHz)")
         return

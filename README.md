@@ -56,8 +56,10 @@ ArboTTS provides tiered models to balance acoustic fidelity against memory footp
 | 🌺 **Nina Legacy 22.05 kHz (INT8)** *(`nina-int8`, v2.6, CC BY-NC-SA 4.0)* | `arbotts_v2_nina_int8.onnx` | **18.43 MB** | **23.66 M** | Legacy Indonesian Female VITS (22.05 kHz, INT8 Quantized, `val_mos 3.4751`, 5-clip VO UTMOS `2.94`, Non-Commercial) | ~60–90 ms (0.015x RTF) | Legacy compact non-commercial CPU deployment |
 | 🎙️ **Omar Legacy 22.05 kHz (FP32)** *(`omar-v2`, v2.7, CC BY-NC-SA 4.0)* | `arbotts_v2_omar_fp32.onnx` | **60.57 MB** | **23.66 M** | Legacy Indonesian Male VITS (22.05 kHz, FP32, Bench-ID UTMOS `3.019`, WER `24.44%`, Non-Commercial) | 0.037 RTF | Legacy non-commercial compatibility |
 | 🎙️ **Omar Legacy 22.05 kHz (INT8)** *(`omar-int8`, v2.7, CC BY-NC-SA 4.0)* | `arbotts_v2_omar_int8.onnx` | **18.43 MB** | **23.66 M** | Legacy Indonesian Male VITS (22.05 kHz, INT8 Quantized, public sample UTMOS mean `2.79` / peak `3.12`, Non-Commercial) | ~60–90 ms (0.015x RTF) | Legacy compact non-commercial CPU deployment |
+| 🪶 **Arbo Nano Plus** *(Sam, Stage 2A v1 MP-INT8)* | `paradee_sam_2a_mp_int8.onnx` / `.pdn` | **8.09 MB** ONNX / **7.35 MB** br11 `.pdn` | **7.33 M** | Native 24 kHz mono, Bench-ID (Whisper large-v3-turbo): UTMOS `2.841`, WER `4.12%`, CER `0.76%`, DSP Pass `100.0%` (120/120) | **41.0x RT** (`RTF 0.0244`, 1-thread CPU ORT) | Desktop, server, edge CPU (24 kHz mono) |
+| 🪶 **Arbo Nano** *(Sam, Stage 2B MP-INT8)* | `arbo_nano_sam_2b_int8.onnx` / `.pdn` | **2.71 MB** ONNX / **2.42 MB** br11 `.pdn` | **2.24 M** | Native 24 kHz mono, Bench-ID (Whisper large-v3-turbo): UTMOS `2.142`, WER `4.77%`, CER `0.87%`, DSP Pass `100.0%` (120/120) | **49.3x RT** (`RTF 0.0203`, 1-thread CPU ORT) / **11.45x RT** (`RTF 0.0874`, Node v24 WASM relaxed-simd) | Browser WASM (GPL-free, `2.49 MB` br11 cold payload), edge devices |
+| 🪶 **Arbo Nano Tiny** *(Stage 2C)* | *Coming Soon* | *`< 1 MB` br11* | *TBD* | Planned ultra-compact native 24 kHz mono tier (not yet trained/released) | *TBD* | Ultra-low-bandwidth web & constrained edge |
 | ⚡ **MCU / Bilingual** *(v2.5)* | `mcu_bilingual_arbo_kokoro_745k_q8.bin` | **1.55 MB** | **1.56 M** | Distilled Kokoro + Arbo Student + Piperlite iSTFT (22.05 kHz, C99 INT8) | ~30–45 ms (0.015x RTF) | Microcontrollers (ESP32-S3 zero PSRAM), IoT, embedded edge |
-| 🪶 **Nano / Paradee** *(v2.4)* | `arbo_paradee_8m.onnx` | **8.62 MB** | **8.08 M** | Distilled Albert + iSTFTNet (24 kHz, INT8 Quantized) | ~40–50 ms (0.04x RTF, 24x realtime) | Ultra-compact, IoT, edge devices, zero-dep standalone |
 | 🌸 **Kokoro ONNX** *(v2.3)* | `model_quantized.onnx` | **~88 MB** | **82 M** | StyleTTS 2 + iSTFTNet (24 kHz, INT8 Quantized) | ~400 ms (0.05x RTF) | Studio 24 kHz, native Indonesian cadence & zero-shot cloning |
 | 🎙️ **Studio Clone** | `Qwen3-SpeechLM` | **~550 MB** | **1.7 B (1.58-bit)** | Autoregressive Neural Codec Speech LM | Sub-second (RTX GPU) / ~1.0x RTF | True zero-shot voice cloning (timbre + prosody) |
 | 🚀 **Standard** *(Default)* | `arbotts_v1.onnx` | **60.57 MB** | **23.66 M** | Hidden 192, Filter 768, 6 Layers, ResBlock1 | ~100–140 ms (0.025x RTF) | Studio production, desktop, server |
@@ -78,6 +80,20 @@ Evaluated across all `120/120` utterances of **[ARBO-TTS-Bench-ID](https://githu
 | `ArboTTS-v2.7-Omar-FP32` *(Legacy)* | CC BY-NC-SA 4.0 | 3.019 [2.968, 3.073] | 24.44% | 6.40% | 100.0% | 0.0% | 0.037 |
 
 - **HuggingFace Weights:** [arbo-team/arbotts-nina-v3](https://huggingface.co/arbo-team/arbotts-nina-v3) (`v3.0.0`, FP32 `60.57 MB`) • [arbo-team/arbotts-omar-v3](https://huggingface.co/arbo-team/arbotts-omar-v3) (`v3.1.0`, FP32 `60.57 MB`)
+
+---
+
+## 🪶 Arbo Nano (Native 24 kHz, GPL-Free)
+
+> **Native 24 kHz Mono & GPL-Free Browser Stack:** Every Arbo Nano tier outputs **native 24 kHz mono** audio and runs completely without `espeak-ng`. The browser stack combines **`arbo-g2p` JS** (`19.0 kB` br11, `1,080/1,080` parity test, MIT), **`arbo_wasm`** (`52.0 kB` br11 relaxed-simd / `52.1 kB` br11 simd128), and **`arbo-nano-sam` `.pdn`** (`2.42 MB` br11) for a **`2.49 MB` br11** cold model + engine + G2P payload.
+
+| Tier | Params | ONNX Size | `.pdn` v1 Size (Raw / br11) | Speed | `ARBO-TTS-Bench-ID` (120 utts, Whisper large-v3-turbo) | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Arbo Nano Plus** *(Sam, Stage 2A v1 MP-INT8)* | `7.33M` | `8.09 MB` (`paradee_sam_2a_mp_int8.onnx`) | `8.08 MB` raw / **`7.35 MB` br11** (`8,084,944 B` / `7,346,649 B`) | **`41.0x RT`** (`RTF 0.0244`, 1-thread CPU ORT) | UTMOS **`2.841`**, WER **`4.12%`**, CER **`0.76%`**, DSP Pass **`100.0%`** (120/120) | Ready |
+| **Arbo Nano** *(Sam, Stage 2B MP-INT8)* | `2.24M` | `2.71 MB` (`arbo_nano_sam_2b_int8.onnx`) | `2.64 MB` raw / **`2.42 MB` br11** (`2,644,640 B` / `2,422,873 B`) | **`49.3x RT`** (`RTF 0.0203`, 1-thread CPU ORT) / **`11.45x RT`** (`RTF 0.0874`, Node v24 1-thread WASM relaxed-simd) | UTMOS **`2.142`**, WER **`4.77%`**, CER **`0.87%`**, DSP Pass **`100.0%`** (120/120) | Ready |
+| **Arbo Nano Tiny** *(Stage 2C)* | *TBD* | *TBD* | *`< 1 MB` br11 target* | *TBD* | *TBD* | **Coming Soon** |
+
+*Provenance:* Arbo Nano carries Apache-2.0 provenance credit to `Paradee-8M v1.1` and `Ekam/Libra-TTS`, while `arboTTS` and `arbo-g2p` source code are MIT-licensed. See [MODEL_CARD.md](MODEL_CARD.md) for full details.
 
 ---
 
