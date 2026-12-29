@@ -30,7 +30,7 @@ Source code for `arboTTS` and `arbo-g2p` is MIT-licensed. See [MODEL_CARD.md](MO
 
 | Model | Artifact | Size | Params | Sample Rate | Speed / Target | License / Provenance |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `arbo_nano_sam_plus_int8.onnx` *(local: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`)* / `.pdn` | **8.09 MB** ONNX / **8.08 MB** raw, **7.33 MB** br11 `.pdn` | `7.33M` | 24 kHz mono | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
+| **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `arbo_nano_sam_plus_int8.onnx` *(local: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`)* / `.pdn` | **8.09 MB** ONNX / **8.08 MB** raw, **7.33 MB** br11 `.pdn` | `7.33M` | 24 kHz mono | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) / **6.62x RT** (Node v24 1t WASM relaxed-simd) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
 | **Arbo Nano** *(Sam, Stage 2B step 12,000 MP-INT8)* | `arbo_nano_sam_2b_int8.onnx` *(local: `arbo_nano_sam_2b_12k_int8.onnx`)* / `.pdn` | **2.71 MB** ONNX / **2.64 MB** raw, **2.42 MB** br11 `.pdn` | `2.24M` | 24 kHz mono | **49.4x RT** (`RTF 0.0202`, 1t CPU ORT) / **8.97x RT** (Node v24 1t WASM relaxed-simd) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
 | **Arbo Nano Tiny** *(Stage 2C)* | *Coming Soon* | `< 1 MB` br11 target | *TBD* | 24 kHz mono | Not yet trained or released | Planned |
 | **Nina v3.0** *(`nina` / `nina-v3`)* | `arbotts_v3_nina_fp32.onnx` ([HF](https://huggingface.co/arbo-team/arbotts-nina-v3)) | **60.57 MB** (`63,516,051 B`, FP32) | `23.66M` | 22.05 kHz | **RTF 0.034** (4t CPU) | **Apache-2.0** (CC0 base `lj-med_1000.ckpt` + Apache-2.0 bilingual corpus) |
@@ -93,10 +93,13 @@ Verify downloaded weights against [SHA256SUMS.txt](SHA256SUMS.txt). Full trainin
 
 ## Audio Samples
 
-Listen directly to active 22.05 kHz WAV samples stored in `examples/audio/`:
+Listen directly to active 24 kHz and 22.05 kHz WAV samples stored in `examples/audio/`:
 
 | Language | Voice / Prompt | Transcript | Audio |
 | :--- | :--- | :--- | :--- |
+| **ID** | **Arbo Nano Plus v2 (24 kHz, 7.33 MB br11)** *(Greeting, GPL-Free)* | *"Selamat pagi Indonesia. Ini suara Arbo Nano Plus versi dua, native 24 kilohertz, berjalan penuh di CPU dan browser tanpa espeak-ng."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v2_24k_greeting.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_plus_v2_24k_greeting.wav) |
+| **ID-EN** | **Arbo Nano Plus v2 (24 kHz, 7.33 MB br11)** *(Code-Switching, GPL-Free)* | *"Halo tim, model Arbo Nano Plus sudah tembus UTMOS 3 koma 05 dan WER 4 koma 29 persen. Kode siap di-review dan merge di GitHub."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v2_24k_bilingual.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_plus_v2_24k_bilingual.wav) |
+| **ID-EN** | **Arbo Nano 2B (24 kHz, 2.42 MB br11)** *(Browser Demo, GPL-Free)* | *"Halo, ini suara Arbo Nano ukuran 2,4 megabyte di browser, memakai WebAssembly 52 kilobyte dan mesin G2P mandiri."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_2b_24k_browser.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_2b_24k_browser.wav) |
 | **ID-EN** | **Nina v3.0 FP32** *(Bilingual Code-Switching, Apache-2.0)* | *"Halo tim, kita meeting sore ini untuk bahas release ke production. Tolong review commit-nya sebelum merge ke branch utama, oke?"* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_v3_bilingual_demo.wav"></audio><br>[Play WAV](examples/audio/id_nina_v3_bilingual_demo.wav) |
 | **ID** | **Nina v3.0 FP32** *(Greeting, Apache-2.0)* | *"Selamat pagi Indonesia. ArboTTS versi tiga kini hadir dengan suara Nina bilingual dua puluh dua kilohertz yang jernih, alami, dan berjalan penuh di CPU."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_v3_greeting.wav"></audio><br>[Play WAV](examples/audio/id_nina_v3_greeting.wav) |
 | **ID** | **Omar 22.05 kHz FP32** *(Greeting)* | *"Selamat pagi Indonesia. ArboTTS kini hadir dengan suara Omar dua puluh dua kilohertz yang tegas, jernih, dan berjalan penuh di CPU."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_omar_22k_fp32_greeting.wav"></audio><br>[Play WAV](examples/audio/id_omar_22k_fp32_greeting.wav) |
