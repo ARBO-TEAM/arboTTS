@@ -26,7 +26,7 @@ _ID_PROTECTED_WORDS: frozenset[str] = frozenset({
     "lama", "lap", "las", "laut", "lima", "luar", "luas", "lucu",
     "luka", "lupa", "maaf", "main", "maju", "maka", "mama", "mana",
     "map", "mari", "mas", "masa", "mata", "mati", "mau", "meja",
-    "menu", "mini", "modal", "mode", "muda", "muka", "mula", "mutu", "naik",
+    "menu", "mini", "modal", "mode", "model", "muda", "muka", "mula", "mutu", "naik",
     "nama", "nasi", "nota", "obat", "oke", "oleh", "pada", "pagi",
     "paha", "paku", "papa", "para", "pas", "pati", "peka", "pena",
     "peta", "peti", "pipi", "pita", "pola", "pos", "pria", "puas",
