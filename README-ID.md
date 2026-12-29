@@ -7,7 +7,7 @@
 [![HuggingFace: Nina v3](https://img.shields.io/badge/HF-arbotts--nina--v3-ffd21e.svg)](https://huggingface.co/arbo-team/arbotts-nina-v3)
 [![HuggingFace: Omar v3](https://img.shields.io/badge/HF-arbotts--omar--v3-ffd21e.svg)](https://huggingface.co/arbo-team/arbotts-omar-v3)
 [![HuggingFace: Arbo Nano 24k](https://img.shields.io/badge/HF-arbo--nano--sam--24k-ffd21e.svg)](https://huggingface.co/arbo-team/arbo-nano-sam-24k)
-[![Arbo Nano: 2.42 MB br11](https://img.shields.io/badge/Arbo%20Nano-2.42%20MB%20br11-orange.svg)](#arbo-nano-native-24-khz-bebas-gpl)
+[![Arbo Nano: 2.41 MB br11](https://img.shields.io/badge/Arbo%20Nano-2.41%20MB%20br11-orange.svg)](#arbo-nano-native-24-khz-bebas-gpl)
 [![Browser Stack: 2.49 MB br11](https://img.shields.io/badge/Browser%20Stack-2.49%20MB%20br11-38bdf8.svg)](https://arbo-team.github.io/arbotts-demo/)
 [![MCU Size: 1.55 MB](https://img.shields.io/badge/MCU%20Size-1.55%20MB%20INT8-brightgreen.svg)](https://github.com/ARBO-TEAM/arboTTS/releases)
 [![Benchmark: ARBO-TTS-Bench-ID](https://img.shields.io/badge/Benchmark-ARBO--TTS--Bench--ID%20(120)-blue.svg)](https://github.com/ARBO-TEAM/arbo-tts-bench-id)
@@ -31,7 +31,7 @@ Kode sumber `arboTTS` dan `arbo-g2p` berlisensi MIT. Lihat [MODEL_CARD.md](MODEL
 | Model | Berkas | Ukuran | Parameter | Sample Rate | Kecepatan / Target | Lisensi / Provenansi |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `arbo_nano_sam_plus_int8.onnx` *(lokal: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`)* / `.pdn` | **8.09 MB** ONNX / **8.08 MB** raw, **7.33 MB** br11 `.pdn` | `7.33M` | 24 kHz mono | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) / **6.62x RT** (Node v24 1t WASM relaxed-simd) | Provenansi Apache-2.0 (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); kode MIT |
-| **Arbo Nano** *(Sam, Stage 2B step 12,000 MP-INT8)* | `arbo_nano_sam_2b_int8.onnx` *(lokal: `arbo_nano_sam_2b_12k_int8.onnx`)* / `.pdn` | **2.71 MB** ONNX / **2.64 MB** raw, **2.42 MB** br11 `.pdn` | `2.24M` | 24 kHz mono | **49.4x RT** (`RTF 0.0202`, 1t CPU ORT) / **8.97x RT** (Node v24 1t WASM relaxed-simd) | Provenansi Apache-2.0 (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); kode MIT |
+| **Arbo Nano** *(Sam, Stage 2B Wave 2 step 11,000 MP-INT8)* | `arbo_nano_sam_int8.onnx` *(lokal: `arbo_nano_sam_2b_w2_ws11k_int8.onnx`)* / `.pdn` | **2.71 MB** ONNX / **2.64 MB** raw, **2.41 MB** br11 `.pdn` | `2.24M` | 24 kHz mono | **50.6x RT** (`RTF 0.0198`, 1t CPU ORT) / **11.70x RT** (Node v24 1t WASM relaxed-simd) | Provenansi Apache-2.0 (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); kode MIT |
 | **Arbo Nano Tiny** *(Stage 2C)* | *Segera Hadir* | Target `< 1 MB` br11 | *TBD* | 24 kHz mono | Belum dilatih / dirilis | Terjadwal |
 | **Nina v3.0** *(`nina` / `nina-v3`)* | `arbotts_v3_nina_fp32.onnx` ([HF](https://huggingface.co/arbo-team/arbotts-nina-v3)) | **60.57 MB** (`63,516,051 B`, FP32) | `23.66M` | 22.05 kHz | **RTF 0.034** (4t CPU) | **Apache-2.0** (base CC0 `lj-med_1000.ckpt` + korpus bilingual Apache-2.0) |
 | **Omar v3.1** *(`omar` / `omar-v3`)* | `arbotts_v3_omar_fp32.onnx` ([HF](https://huggingface.co/arbo-team/arbotts-omar-v3)) | **60.57 MB** (`63,516,051 B`, FP32) | `23.66M` | 22.05 kHz | **RTF 0.033** (4t CPU) | **Apache-2.0** (base CC0 `lj-med_1000.ckpt` + korpus bilingual Apache-2.0) |
@@ -48,7 +48,7 @@ Seluruh model neural aktif di bawah ini dievaluasi dengan penilai yang sama pada
 | **Nina v3.0 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.652** | 6.68% | 1.35% | **100.0%** | 0.034 |
 | **Omar v3.1 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.241** | 9.13% | 1.98% | **100.0%** | 0.033 |
 | **Arbo Nano Plus (v2 step 11k) MP-INT8** | `7.33 MB` br11 / `8.09 MB` ONNX | `24 kHz`, 1t CPU | **3.046** | **4.29%** | **0.80%** | **100.0%** | 0.025 |
-| **Arbo Nano (2B step 12k) MP-INT8** | `2.42 MB` br11 / `2.71 MB` ONNX | `24 kHz`, 1t CPU | **2.317** | 5.05% | 0.84% | **100.0%** | **0.020** |
+| **Arbo Nano (2B Wave 2 step 11k) MP-INT8** | `2.41 MB` br11 / `2.71 MB` ONNX | `24 kHz`, 1t CPU | **2.478** | **4.09%** | **0.66%** | **100.0%** | **0.020** |
 
 *Catatan:* Rentang kepercayaan bootstrap 95% pada `utmos22_strong` adalah `3.652 [3.610, 3.691]` untuk Nina v3.0 dan `3.241 [3.199, 3.280]` untuk Omar v3.1. Evaluasi legacy memakai `faster-whisper small` (Nina v3.0 `16.36%`, Omar v3.1 `20.53%`, Nina v2.6 `18.52%`, Omar v2.7 `24.44%`) tetap terdokumentasi di [MODEL_CARD.md](MODEL_CARD.md).
 
@@ -58,16 +58,16 @@ Seluruh model neural aktif di bawah ini dievaluasi dengan penilai yang sama pada
 
 Arbo Nano menghasilkan audio **native 24 kHz mono** tanpa `espeak-ng`. Stack browser menggabungkan tiga komponen:
 
-- **`arbo-g2p` JS** (MIT): `19.7 kB` br11 (`19,680 B`), terverifikasi lewat **uji paritas `1,080/1,080`**.
+- **`arbo-g2p` JS** (MIT): `27.9 kB` br11 (`27,918 B`), terverifikasi lewat **uji paritas `1,080/1,080`**.
 - **`arbo_wasm`**: `52.0 kB` br11 (`relaxed-simd`) / `52.1 kB` br11 (`simd128`).
-- **Bobot `.pdn` v1**: `2.42 MB` br11 (`2,418,668 B`) untuk Arbo Nano.
+- **Bobot `.pdn` v1**: `2.41 MB` br11 (`2,409,897 B`) untuk Arbo Nano.
 
-Total payload dingin browser (model + engine + G2P) adalah **`2.49 MB` br11** (`2,491,623 B`).
+Total payload dingin browser (model + engine + G2P) adalah **`2.49 MB` br11** (`2,491,090 B`).
 
 | Tier | Parameter | Ukuran ONNX | Ukuran `.pdn` v1 (Raw / br11) | Kecepatan | Bench-ID 120 (`large-v3-turbo`) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `7.33M` | `8.09 MB` (`arbo_nano_sam_plus_int8.onnx` / lokal: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`) | `8.08 MB` raw / **`7.33 MB` br11** (`8,084,944 B` / `7,332,110 B`) | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) | UTMOS `3.046`, WER `4.29%`, CER `0.80%`, DSP Pass `100.0%` (120/120) | Siap |
-| **Arbo Nano** *(Sam, Stage 2B step 12,000 MP-INT8)* | `2.24M` | `2.71 MB` (`arbo_nano_sam_2b_int8.onnx`; lokal: `arbo_nano_sam_2b_12k_int8.onnx`) | `2.64 MB` raw / **`2.42 MB` br11** (`2,644,640 B` / `2,418,668 B`) | **49.4x RT** (`RTF 0.0202`, 1t CPU ORT) / **8.97x RT** (Node v24 1t WASM relaxed-simd, 8.15s dalam 909.1 ms) | UTMOS `2.317`, WER `5.05%`, CER `0.84%`, DSP Pass `100.0%` (120/120) | Siap |
+| **Arbo Nano** *(Sam, Stage 2B Wave 2 step 11,000 MP-INT8)* | `2.24M` | `2.71 MB` (`arbo_nano_sam_int8.onnx`; lokal: `arbo_nano_sam_2b_w2_ws11k_int8.onnx`) | `2.64 MB` raw / **`2.41 MB` br11** (`2,644,640 B` / `2,409,897 B`) | **50.6x RT** (`RTF 0.0198`, 1t CPU ORT) / **11.70x RT** (Node v24 1t WASM relaxed-simd, 9.64s dalam 823.5 ms) | UTMOS `2.478`, WER `4.09%`, CER `0.66%`, DSP Pass `100.0%` (120/120) | Siap |
 | **Arbo Nano Tiny** *(Stage 2C)* | *TBD* | *TBD* | Target `< 1 MB` br11 | *TBD* | *TBD* | Segera Hadir |
 
 *Provenansi:* Arbo Nano memberikan kredit provenansi Apache-2.0 kepada `Paradee-8M v1.1` dan `Ekam/Libra-TTS`. Kode sumber `arboTTS` dan `arbo-g2p` berlisensi MIT.
@@ -99,7 +99,7 @@ Dengarkan langsung contoh WAV 24 kHz dan 22.05 kHz aktif di folder `examples/aud
 | :--- | :--- | :--- | :--- |
 | **ID** | **Arbo Nano Plus v2 (24 kHz, 7.33 MB br11)** *(Sapaan, Bebas GPL)* | *"Selamat pagi Indonesia. Ini suara Arbo Nano Plus versi dua, native 24 kilohertz, berjalan penuh di CPU dan browser tanpa espeak-ng."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v2_24k_greeting.wav"></audio><br>[Putar WAV](examples/audio/id_arbo_nano_plus_v2_24k_greeting.wav) |
 | **ID-EN** | **Arbo Nano Plus v2 (24 kHz, 7.33 MB br11)** *(Campur-Kode, Bebas GPL)* | *"Halo tim, model Arbo Nano Plus sudah tembus UTMOS 3 koma 05 dan WER 4 koma 29 persen. Kode siap di-review dan merge di GitHub."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v2_24k_bilingual.wav"></audio><br>[Putar WAV](examples/audio/id_arbo_nano_plus_v2_24k_bilingual.wav) |
-| **ID-EN** | **Arbo Nano 2B (24 kHz, 2.42 MB br11)** *(Demo Browser, Bebas GPL)* | *"Halo, ini suara Arbo Nano ukuran 2,4 megabyte di browser, memakai WebAssembly 52 kilobyte dan mesin G2P mandiri."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_2b_24k_browser.wav"></audio><br>[Putar WAV](examples/audio/id_arbo_nano_2b_24k_browser.wav) |
+| **ID-EN** | **Arbo Nano 2B (24 kHz, 2.41 MB br11)** *(Demo Browser, Bebas GPL)* | *"Halo, ini suara Arbo Nano ukuran 2,4 megabyte di browser, memakai WebAssembly 52 kilobyte dan mesin G2P mandiri."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_2b_24k_browser.wav"></audio><br>[Putar WAV](examples/audio/id_arbo_nano_2b_24k_browser.wav) |
 | **ID-EN** | **Nina v3.0 FP32** *(Campur-Kode Bilingual, Apache-2.0)* | *"Halo tim, kita meeting sore ini untuk bahas release ke production. Tolong review commit-nya sebelum merge ke branch utama, oke?"* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_v3_bilingual_demo.wav"></audio><br>[Putar WAV](examples/audio/id_nina_v3_bilingual_demo.wav) |
 | **ID** | **Nina v3.0 FP32** *(Sapaan, Apache-2.0)* | *"Selamat pagi Indonesia. ArboTTS versi tiga kini hadir dengan suara Nina bilingual dua puluh dua kilohertz yang jernih, alami, dan berjalan penuh di CPU."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_v3_greeting.wav"></audio><br>[Putar WAV](examples/audio/id_nina_v3_greeting.wav) |
 | **ID** | **Omar 22.05 kHz FP32** *(Sapaan)* | *"Selamat pagi Indonesia. ArboTTS kini hadir dengan suara Omar dua puluh dua kilohertz yang tegas, jernih, dan berjalan penuh di CPU."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_omar_22k_fp32_greeting.wav"></audio><br>[Putar WAV](examples/audio/id_omar_22k_fp32_greeting.wav) |
