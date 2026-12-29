@@ -30,7 +30,7 @@ Source code for `arboTTS` and `arbo-g2p` is MIT-licensed. See [MODEL_CARD.md](MO
 
 | Model | Artifact | Size | Params | Sample Rate | Speed / Target | License / Provenance |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Arbo Nano Plus** *(Sam, Stage 2A v1 MP-INT8)* | `paradee_sam_2a_mp_int8.onnx` / `.pdn` | **8.09 MB** ONNX / **8.08 MB** raw, **7.35 MB** br11 `.pdn` | `7.33M` | 24 kHz mono | **41.0x RT** (`RTF 0.0244`, 1t CPU ORT) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
+| **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `arbo_nano_sam_plus_int8.onnx` *(local: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`)* / `.pdn` | **8.09 MB** ONNX / **8.08 MB** raw, **7.33 MB** br11 `.pdn` | `7.33M` | 24 kHz mono | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
 | **Arbo Nano** *(Sam, Stage 2B step 12,000 MP-INT8)* | `arbo_nano_sam_2b_int8.onnx` *(local: `arbo_nano_sam_2b_12k_int8.onnx`)* / `.pdn` | **2.71 MB** ONNX / **2.64 MB** raw, **2.42 MB** br11 `.pdn` | `2.24M` | 24 kHz mono | **49.4x RT** (`RTF 0.0202`, 1t CPU ORT) / **8.97x RT** (Node v24 1t WASM relaxed-simd) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
 | **Arbo Nano Tiny** *(Stage 2C)* | *Coming Soon* | `< 1 MB` br11 target | *TBD* | 24 kHz mono | Not yet trained or released | Planned |
 | **Nina v3.0** *(`nina` / `nina-v3`)* | `arbotts_v3_nina_fp32.onnx` ([HF](https://huggingface.co/arbo-team/arbotts-nina-v3)) | **60.57 MB** (`63,516,051 B`, FP32) | `23.66M` | 22.05 kHz | **RTF 0.034** (4t CPU) | **Apache-2.0** (CC0 base `lj-med_1000.ckpt` + Apache-2.0 bilingual corpus) |
@@ -47,7 +47,7 @@ All active neural models below were evaluated with the same scorer on all `120/1
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Nina v3.0 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.652** | 6.68% | 1.35% | **100.0%** | 0.034 |
 | **Omar v3.1 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.241** | 9.13% | 1.98% | **100.0%** | 0.033 |
-| **Arbo Nano Plus MP-INT8** | `7.35 MB` br11 / `8.09 MB` ONNX | `24 kHz`, 1t CPU | **2.841** | **4.12%** | **0.76%** | **100.0%** | 0.024 |
+| **Arbo Nano Plus (v2 step 11k) MP-INT8** | `7.33 MB` br11 / `8.09 MB` ONNX | `24 kHz`, 1t CPU | **3.046** | **4.29%** | **0.80%** | **100.0%** | 0.025 |
 | **Arbo Nano (2B step 12k) MP-INT8** | `2.42 MB` br11 / `2.71 MB` ONNX | `24 kHz`, 1t CPU | **2.317** | 5.05% | 0.84% | **100.0%** | **0.020** |
 
 *Note:* 95% bootstrap CIs on `utmos22_strong` are `3.652 [3.610, 3.691]` for Nina v3.0 and `3.241 [3.199, 3.280]` for Omar v3.1. Legacy `faster-whisper small` evaluations (Nina v3.0 `16.36%`, Omar v3.1 `20.53%`, Nina v2.6 `18.52%`, Omar v2.7 `24.44%`) remain documented in [MODEL_CARD.md](MODEL_CARD.md).
@@ -66,7 +66,7 @@ Total cold browser payload (model + engine + G2P) is **`2.49 MB` br11** (`2,491,
 
 | Tier | Params | ONNX Size | `.pdn` v1 Size (Raw / br11) | Speed | Bench-ID 120 (`large-v3-turbo`) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Arbo Nano Plus** *(Sam, Stage 2A v1 MP-INT8)* | `7.33M` | `8.09 MB` (`paradee_sam_2a_mp_int8.onnx`) | `8.08 MB` raw / **`7.35 MB` br11** (`8,084,944 B` / `7,346,649 B`) | **41.0x RT** (`RTF 0.0244`, 1t CPU ORT) | UTMOS `2.841`, WER `4.12%`, CER `0.76%`, DSP Pass `100.0%` (120/120) | Ready |
+| **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `7.33M` | `8.09 MB` (`arbo_nano_sam_plus_int8.onnx` / local: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`) | `8.08 MB` raw / **`7.33 MB` br11** (`8,084,944 B` / `7,332,110 B`) | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) | UTMOS `3.046`, WER `4.29%`, CER `0.80%`, DSP Pass `100.0%` (120/120) | Ready |
 | **Arbo Nano** *(Sam, Stage 2B step 12,000 MP-INT8)* | `2.24M` | `2.71 MB` (`arbo_nano_sam_2b_int8.onnx`; local: `arbo_nano_sam_2b_12k_int8.onnx`) | `2.64 MB` raw / **`2.42 MB` br11** (`2,644,640 B` / `2,418,668 B`) | **49.4x RT** (`RTF 0.0202`, 1t CPU ORT) / **8.97x RT** (Node v24 1t WASM relaxed-simd, 8.15s in 909.1 ms) | UTMOS `2.317`, WER `5.05%`, CER `0.84%`, DSP Pass `100.0%` (120/120) | Ready |
 | **Arbo Nano Tiny** *(Stage 2C)* | *TBD* | *TBD* | `< 1 MB` br11 target | *TBD* | *TBD* | Coming Soon |
 
