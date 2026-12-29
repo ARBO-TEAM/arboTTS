@@ -257,3 +257,46 @@ def test_parity_fixture_roundtrip_and_no_bench_leakage():
         assert ids == row["input_ids"], f"parity mismatch on {row['id']}"
         assert ids[0] == 0 and ids[-1] == 0
         assert len(ids) <= 512 and row["max_len_ok"] is True
+
+
+def test_arbo_g2p_cmudict_subset_and_priority():
+    tok = arbo_g2p.load_tokenizer()
+    symbols = set(tok["symbols"])
+    cmu = arbo_g2p._EN_CMUDICT
+    overrides = arbo_g2p._EN_IPA_OVERRIDES
+
+    assert len(cmu) >= 1400
+    assert not (set(cmu) & set(overrides))
+
+    for word, ipa in cmu.items():
+        assert "ɝ" not in ipa, f"forbidden ɝ in {word}: {ipa!r}"
+        assert "ˌ" not in ipa, f"forbidden ˌ in {word}: {ipa!r}"
+        assert all(ch in symbols for ch in ipa), f"OOV char in {word}: {ipa!r}"
+
+    expected_cmu = {
+        "actually": "ˈækʧuəli",
+        "already": "ɔlˈɹɛdi",
+        "although": "ɔlˈðoʊ",
+        "allow": "əˈlaʊ",
+        "agency": "ˈeɪʤənsi",
+        "almost": "ˈɔlmoʊst",
+        "again": "əˈɡɛn",
+        "footprint": "ˈfʊtpɹɪnt",
+    }
+    for word, want in expected_cmu.items():
+        assert word in cmu
+        assert arbo_g2p.word_to_en_ipa(word) == want
+        ids = arbo_g2p.text_to_input_ids(word, lang="en", strict=True)
+        assert ids[0] == 0 and ids[-1] == 0
+
+    expected_overrides = {
+        "github": "ˈɡɪthʌb",
+        "espeak": "ˈiːspiːk",
+        "webassembly": "wɛbəˈsɛmbli",
+        "kilobyte": "ˈkɪloʊbaɪt",
+        "megabyte": "ˈmɛɡəbaɪt",
+        "tiny": "ˈtaɪni",
+        "bench": "bɛnʧ",
+    }
+    for word, want in expected_overrides.items():
+        assert arbo_g2p.word_to_en_ipa(word) == want

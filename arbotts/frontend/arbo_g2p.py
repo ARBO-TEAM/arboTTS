@@ -9,9 +9,10 @@ Design invariants:
   re-consumed by later rules (prevents ai/oi -> adʒ/odʒ corruption).
 - Frozen Paradee vocab ID space (1..177) loaded from arbo_g2p_tokenizer.json
   with single-codepoint affricates ʧ (133) and ʤ (82).
-- English G2P uses a small built-in MIT curated ID-EN tech/common override
-  table plus a transparent deterministic rule-based LTS fallback. A compiled
-  BSD-2-Clause CMUdict lexicon can be swapped in before Stage 2B/3B.
+- English G2P checks a built-in MIT curated ID-EN tech/common override
+  table first, then a compact curated BSD-2-Clause CMUdict subset
+  (Copyright (C) 1993-2015 Carnegie Mellon University), then a transparent
+  deterministic rule-based LTS fallback.
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ BOS_ID = 0
 EOS_ID = 0
 
 _TOKENIZER_PATH = Path(__file__).resolve().parent / "arbo_g2p_tokenizer.json"
+_CMUDICT_PATH = Path(__file__).resolve().parent / "arbo_g2p_cmudict_subset.json"
 
 _ID_DIGRAPHS: dict[str, str] = {
     "ng": "ŋ",
@@ -793,6 +795,22 @@ def _en_word_lts(word: str) -> str:
     return "".join(out) + suffix_ipa
 
 
+def _load_en_cmudict(path: Path = _CMUDICT_PATH) -> dict[str, str]:
+    """Load the compact curated BSD-2-Clause CMUdict subset table.
+
+    Pronunciation data derived from CMU Pronouncing Dictionary (cmudict.dict),
+    Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+    """
+    if not path.exists():
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        payload = json.load(f)
+    return dict(payload.get("entries", {}))
+
+
+_EN_CMUDICT: dict[str, str] = _load_en_cmudict()
+
+
 def word_to_en_ipa(word: str) -> str:
     """Convert one English word to canonical single-codepoint Paradee IPA."""
     w_low = word.lower()
@@ -800,6 +818,8 @@ def word_to_en_ipa(word: str) -> str:
         return ""
     if w_low in _EN_IPA_OVERRIDES:
         return _EN_IPA_OVERRIDES[w_low]
+    if w_low in _EN_CMUDICT:
+        return _EN_CMUDICT[w_low]
     return _en_word_lts(w_low)
 
 
