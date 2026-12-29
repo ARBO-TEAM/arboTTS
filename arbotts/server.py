@@ -33,7 +33,7 @@ _NATIVE_22K_TIERS = frozenset({"nina", "nina-v3", "nina-v2", "nina-int8", "omar"
 app = FastAPI(
     title="ArboTTS API",
     description="Ultra-lightweight bilingual (Indonesian & English) Text-to-Speech engine with Commercial-Clean Bilingual Nina v3.0 & Omar v3.1, Native Multi-Speaker VITS, Kokoro 24kHz, Paradee-8M Nano, and In-Context Voice Cloning",
-    version="3.1.0",
+    version="3.2.0",
 )
 
 
@@ -595,7 +595,7 @@ def index() -> HTMLResponse:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "version": "3.1.0"}
+    return {"status": "ok", "version": "3.2.0"}
 
 
 @app.get("/v1/speakers")

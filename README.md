@@ -7,8 +7,8 @@
 [![HuggingFace: Nina v3](https://img.shields.io/badge/HF-arbotts--nina--v3-ffd21e.svg)](https://huggingface.co/arbo-team/arbotts-nina-v3)
 [![HuggingFace: Omar v3](https://img.shields.io/badge/HF-arbotts--omar--v3-ffd21e.svg)](https://huggingface.co/arbo-team/arbotts-omar-v3)
 [![HuggingFace: Arbo Nano 24k](https://img.shields.io/badge/HF-arbo--nano--sam--24k-ffd21e.svg)](https://huggingface.co/arbo-team/arbo-nano-sam-24k)
-[![Arbo Nano: 2.41 MB br11](https://img.shields.io/badge/Arbo%20Nano-2.41%20MB%20br11-orange.svg)](#arbo-nano-native-24-khz-gpl-free)
-[![Browser Stack: 2.49 MB br11](https://img.shields.io/badge/Browser%20Stack-2.49%20MB%20br11-38bdf8.svg)](https://arbo-team.github.io/arbotts-demo/)
+[![Arbo Nano Tiny: 0.968 MB br11](https://img.shields.io/badge/Arbo%20Nano%20Tiny-0.968%20MB%20br11-orange.svg)](#arbo-nano-sam-v3-end-to-end-native-24-khz-gpl-free)
+[![Browser Stack: 1.05 MB to 4.86 MB br11](https://img.shields.io/badge/Browser%20Stack-1.05%E2%80%934.86%20MB%20br11-38bdf8.svg)](https://arbo-team.github.io/arbotts-demo/)
 [![MCU Size: 1.55 MB](https://img.shields.io/badge/MCU%20Size-1.55%20MB%20INT8-brightgreen.svg)](https://github.com/ARBO-TEAM/arboTTS/releases)
 [![Benchmark: ARBO-TTS-Bench-ID](https://img.shields.io/badge/Benchmark-ARBO--TTS--Bench--ID%20(120)-blue.svg)](https://github.com/ARBO-TEAM/arbo-tts-bench-id)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages%20(WASM)-38bdf8.svg)](https://arbo-team.github.io/arbotts-demo/)
@@ -18,9 +18,9 @@
 
 **ArboTTS** is a lightweight bilingual (**Indonesian & English**) Text-to-Speech engine built for browsers, CPUs, and microcontrollers. Active releases cover three lines:
 
-1. **Arbo Nano** — native **24 kHz mono** models on a GPL-free browser stack (`arbo-g2p` + `arbo_wasm` + `.pdn` v1) with a **2.49 MB br11** cold payload.
-2. **ArboTTS v3 Commercial-Clean** — **Nina v3.0** and **Omar v3.1** (**22.05 kHz**, **Apache-2.0**, FP32 `60.57 MB`), trained from a CC0 base checkpoint on Apache-2.0 bilingual corpora.
-3. **MCU Bilingual** — **`1.55 MB` INT8 C99** model (**22.05 kHz**, `1.56M` params) for **ESP32-S3 with zero PSRAM**.
+1. **Arbo Nano Sam v3 End-to-End** (`Plus`, `Nano`, `Tiny`). Native **24 kHz mono** single-graph `ParadeeE2E` models on a GPL-free browser stack (`arbo-g2p` + `arbo_wasm` + `.pdn` v1) with cold payloads from **1.05 MB** to **4.86 MB br11**.
+2. **ArboTTS v3 Commercial-Clean**. **Nina v3.0** and **Omar v3.1** (**22.05 kHz**, **Apache-2.0**, FP32 `60.57 MB`), trained from a CC0 base checkpoint on Apache-2.0 bilingual corpora.
+3. **MCU Bilingual**. **`1.55 MB` INT8 C99** model (**22.05 kHz**, `1.56M` params) for **ESP32-S3 with zero PSRAM**.
 
 Source code for `arboTTS` and `arbo-g2p` is MIT-licensed. See [MODEL_CARD.md](MODEL_CARD.md) and [SHA256SUMS.txt](SHA256SUMS.txt) for provenance, license boundaries, and release checksums.
 
@@ -30,9 +30,9 @@ Source code for `arboTTS` and `arbo-g2p` is MIT-licensed. See [MODEL_CARD.md](MO
 
 | Model | Artifact | Size | Params | Sample Rate | Speed / Target | License / Provenance |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `arbo_nano_sam_plus_int8.onnx` *(local: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`)* / `.pdn` | **8.09 MB** ONNX / **8.08 MB** raw, **7.33 MB** br11 `.pdn` | `7.33M` | 24 kHz mono | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) / **6.62x RT** (Node v24 1t WASM relaxed-simd) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
-| **Arbo Nano** *(Sam, Stage 2B Wave 2 step 11,000 MP-INT8)* | `arbo_nano_sam_int8.onnx` *(local: `arbo_nano_sam_2b_w2_ws11k_int8.onnx`)* / `.pdn` | **2.71 MB** ONNX / **2.64 MB** raw, **2.41 MB** br11 `.pdn` | `2.24M` | 24 kHz mono | **50.6x RT** (`RTF 0.0198`, 1t CPU ORT) / **11.70x RT** (Node v24 1t WASM relaxed-simd) | Apache-2.0 provenance (`Paradee-8M v1.1`, `Ekam/Libra-TTS`); MIT code |
-| **Arbo Nano Tiny** *(Stage 2C)* | *Coming Soon* | `< 1 MB` br11 target | *TBD* | 24 kHz mono | Not yet trained or released | Planned |
+| **Arbo Nano Plus** *(Sam v3 E2E, `2A s10k` INT8)* | `arbo_nano_sam_plus_int8.onnx` / `.pdn` | **5.26 MB** raw, **4.48 MB** br11 ONNX / **5.26 MB** raw, **4.78 MB** br11 `.pdn` | `4.64M` (`4,636,518`) | 24 kHz mono | **43.3x RT** (`RTF 0.0231`, 1t CPU ORT) / **9.62x RT** (Node v24 WASM relaxed-simd) | Derived from `Paradee-8M v1.1` & `Ekam/Libra-TTS` (Apache-2.0); MIT code |
+| **Arbo Nano** *(Sam v3 E2E, `2B s8k` INT8)* | `arbo_nano_sam_int8.onnx` / `.pdn` | **2.72 MB** raw, **2.21 MB** br11 ONNX / **2.64 MB** raw, **2.41 MB** br11 `.pdn` | `2.26M` (`2,263,734`; `2,243,094` in `.pdn`) | 24 kHz mono | **50.3x RT** (`RTF 0.0199`, 1t CPU ORT) / **12.61x RT** (Node v24 WASM relaxed-simd) | Derived from `Paradee-8M v1.1` & `Ekam/Libra-TTS` (Apache-2.0); MIT code |
+| **Arbo Nano Tiny** *(Sam v3 E2E, `2C s6k` INT8)* | `arbo_nano_sam_tiny_int8.onnx` / `.pdn` | **1.21 MB** raw, **0.898 MB** br11 ONNX / **1.07 MB** raw, **0.968 MB** br11 `.pdn` | `0.88M` (`882,678`) | 24 kHz mono | **61.0x RT** (`RTF 0.0164`, 1t CPU ORT) / **23.77x RT** (Node v24 WASM relaxed-simd) | Derived from `Paradee-8M v1.1` & `Ekam/Libra-TTS` (Apache-2.0); MIT code |
 | **Nina v3.0** *(`nina` / `nina-v3`)* | `arbotts_v3_nina_fp32.onnx` ([HF](https://huggingface.co/arbo-team/arbotts-nina-v3)) | **60.57 MB** (`63,516,051 B`, FP32) | `23.66M` | 22.05 kHz | **RTF 0.034** (4t CPU) | **Apache-2.0** (CC0 base `lj-med_1000.ckpt` + Apache-2.0 bilingual corpus) |
 | **Omar v3.1** *(`omar` / `omar-v3`)* | `arbotts_v3_omar_fp32.onnx` ([HF](https://huggingface.co/arbo-team/arbotts-omar-v3)) | **60.57 MB** (`63,516,051 B`, FP32) | `23.66M` | 22.05 kHz | **RTF 0.033** (4t CPU) | **Apache-2.0** (CC0 base `lj-med_1000.ckpt` + Apache-2.0 bilingual corpus) |
 | **MCU Bilingual** *(`mcu` / `bilingual`)* | `mcu_bilingual_arbo_kokoro_745k_q8.bin` | **1.55 MB** (INT8 C99) | `1.56M` | 22.05 kHz | ESP32-S3, zero PSRAM | Embedded distilled student bundle |
@@ -43,34 +43,42 @@ Source code for `arboTTS` and `arbo-g2p` is MIT-licensed. See [MODEL_CARD.md](MO
 
 All active neural models below were evaluated with the same scorer on all `120/120` utterances of **[ARBO-TTS-Bench-ID](https://github.com/ARBO-TEAM/arbo-tts-bench-id)** using **`faster-whisper large-v3-turbo`** and SpeechMOS **`utmos22_strong`**:
 
-| Model | Size / Format | Sample Rate / Threads | UTMOS | WER | CER | DSP Pass | RTF (CPU) |
+| Model | Size / Format | Sample Rate / Threads | UTMOS (95% CI) | WER (95% CI) | CER (95% CI) | DSP Pass | RTF (CPU) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Nina v3.0 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.652** | 6.68% | 1.35% | **100.0%** | 0.034 |
-| **Omar v3.1 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.241** | 9.13% | 1.98% | **100.0%** | 0.033 |
-| **Arbo Nano Plus (v2 step 11k) MP-INT8** | `7.33 MB` br11 / `8.09 MB` ONNX | `24 kHz`, 1t CPU | **3.046** | **4.29%** | **0.80%** | **100.0%** | 0.025 |
-| **Arbo Nano (2B Wave 2 step 11k) MP-INT8** | `2.41 MB` br11 / `2.71 MB` ONNX | `24 kHz`, 1t CPU | **2.478** | **4.09%** | **0.66%** | **100.0%** | **0.020** |
+| **Nina v3.0 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.652** `[3.610, 3.691]` | 6.68% | 1.35% | **120/120** | 0.034 |
+| **Omar v3.1 FP32** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.241** `[3.199, 3.280]` | 9.13% | 1.98% | **120/120** | 0.033 |
+| **Arbo Nano Plus** *(Sam v3 E2E `2A s10k` INT8)* | `4.78 MB` br11 `.pdn` / `4.48 MB` br11 ONNX | `24 kHz`, 1t CPU | **3.097** `[3.059, 3.134]` | **4.28%** `[3.08, 5.54]` | 0.87% `[0.58, 1.20]` | **120/120** | 0.0231 (`43.3x RT`) |
+| **Arbo Nano** *(Sam v3 E2E `2B s8k` INT8)* | `2.41 MB` br11 `.pdn` / `2.21 MB` br11 ONNX | `24 kHz`, 1t CPU | 2.774 `[2.739, 2.810]` | 4.31% `[3.01, 5.60]` | **0.80%** `[0.52, 1.12]` | **120/120** | 0.0199 (`50.3x RT`) |
+| **Arbo Nano Tiny** *(Sam v3 E2E `2C s6k` INT8)* | `0.968 MB` br11 `.pdn` / `0.898 MB` br11 ONNX | `24 kHz`, 1t CPU | 2.610 `[2.581, 2.641]` | 5.17% `[3.75, 6.69]` | 0.98% `[0.64, 1.36]` | **120/120** | **0.0164** (`61.0x RT`) |
 
-*Note:* 95% bootstrap CIs on `utmos22_strong` are `3.652 [3.610, 3.691]` for Nina v3.0 and `3.241 [3.199, 3.280]` for Omar v3.1. Legacy `faster-whisper small` evaluations (Nina v3.0 `16.36%`, Omar v3.1 `20.53%`, Nina v2.6 `18.52%`, Omar v2.7 `24.44%`) remain documented in [MODEL_CARD.md](MODEL_CARD.md).
+All three Sam v3 End-to-End models recorded `0%` anomalies, truncations, and hallucinations on `ARBO-TTS-Bench-ID` (`120/120`). Legacy `faster-whisper small` evaluations (Nina v3.0 `16.36%`, Omar v3.1 `20.53%`, Nina v2.6 `18.52%`, Omar v2.7 `24.44%`) remain documented in [MODEL_CARD.md](MODEL_CARD.md).
 
 ---
 
-## Arbo Nano (Native 24 kHz, GPL-Free)
+## Arbo Nano Sam v3 End-to-End (Native 24 kHz, GPL-Free)
 
-Arbo Nano emits **native 24 kHz mono** audio and runs without `espeak-ng`. The browser stack combines three components:
+Sam v3 switches to the **`ParadeeE2E`** architecture. It removes the intermediate 80-dim `log_mel` spectrogram and stride-2 `mel_adapter` bottleneck used in Wave 2, routing the acoustic latent `z` directly into an 80 fps `Conv1d` bridge and `SourceFilterHead2` inside a single `.onnx` or `.pdn` v1 graph.
 
-- **`arbo-g2p` JS** (MIT): `27.9 kB` br11 (`27,918 B`), verified with a **`1,080/1,080` parity test**.
-- **`arbo_wasm`**: `52.0 kB` br11 (`relaxed-simd`) / `52.1 kB` br11 (`simd128`).
-- **`.pdn` v1 model weights**: `2.41 MB` br11 (`2,409,897 B`) for Arbo Nano.
+All three tiers emit **native 24 kHz mono** audio without `espeak-ng` and share the same MIT-licensed browser runtime:
 
-Total cold browser payload (model + engine + G2P) is **`2.49 MB` br11** (`2,491,090 B`).
+- **`arbo-g2p` JS** (MIT): `27,913 B` (`27.9 kB` br11; `arbo_g2p.mjs` `6,577 B`, `arbo_g2p_data.json` `20,750 B`, `tokenizer.json` `586 B`), verified at **`1,080/1,080` parity**. Includes Indonesian business and regulatory acronym expansions (`NIB`, `KUR`, `PIRT`, `BPOM`, `SNI`) and keeps Indonesian `modal` protected from English G2P promotion.
+- **`arbo_wasm`**: `arbo_wasm_relaxed.wasm` `53,500 B` (`53.5 kB` br11) and `arbo_wasm_simd128.wasm` `53,490 B` (`53.5 kB` br11).
 
-| Tier | Params | ONNX Size | `.pdn` v1 Size (Raw / br11) | Speed | Bench-ID 120 (`large-v3-turbo`) | Status |
+### Tier Breakdown and Cold Browser Stack (br11)
+
+| Tier | Params | ONNX INT8 (Raw / br11) | `.pdn` v1 INT8 (Raw / br11) | Cold Browser Stack (br11) | Node v24 WASM Speed | Delta vs. Previous Release |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Arbo Nano Plus** *(Sam, Stage 2A v2 step 11,000 MP-INT8)* | `7.33M` | `8.09 MB` (`arbo_nano_sam_plus_int8.onnx` / local: `arbo_nano_sam_plus_w2_ws11k_int8.onnx`) | `8.08 MB` raw / **`7.33 MB` br11** (`8,084,944 B` / `7,332,110 B`) | **39.8x RT** (`RTF 0.0251`, 1t CPU ORT) | UTMOS `3.046`, WER `4.29%`, CER `0.80%`, DSP Pass `100.0%` (120/120) | Ready |
-| **Arbo Nano** *(Sam, Stage 2B Wave 2 step 11,000 MP-INT8)* | `2.24M` | `2.71 MB` (`arbo_nano_sam_int8.onnx`; local: `arbo_nano_sam_2b_w2_ws11k_int8.onnx`) | `2.64 MB` raw / **`2.41 MB` br11** (`2,644,640 B` / `2,409,897 B`) | **50.6x RT** (`RTF 0.0198`, 1t CPU ORT) / **11.70x RT** (Node v24 1t WASM relaxed-simd, 9.64s in 823.5 ms) | UTMOS `2.478`, WER `4.09%`, CER `0.66%`, DSP Pass `100.0%` (120/120) | Ready |
-| **Arbo Nano Tiny** *(Stage 2C)* | *TBD* | *TBD* | `< 1 MB` br11 target | *TBD* | *TBD* | Coming Soon |
+| **Arbo Nano Plus** *(`2A s10k`)* | `4,636,518` (`4.64M`) | `5,261,101 B` (`5.26 MB`) / `4,482,741 B` (`4.48 MB`) | `5,256,048 B` (`5.26 MB`) / `4,775,055 B` (`4.78 MB`) | **`4.86 MB`** (`4,856,468 B` = `4,775,055 + 53,500 + 27,913`) | `9.62x RT` (`relaxed-simd`) | Smaller than old `7.33 MB` br11 Plus; UTMOS `3.097` (vs. `3.046`) |
+| **Arbo Nano** *(`2B s8k`)* | `2,263,734` (`2.26M`; `2,243,094` in `.pdn`) | `2,717,785 B` (`2.72 MB`) / `2,209,537 B` (`2.21 MB`) | `2,642,048 B` (`2.64 MB`) / `2,406,538 B` (`2.41 MB`) | **`2.49 MB`** (`2,487,951 B` = `2,406,538 + 53,500 + 27,913`) | `12.61x RT` (`relaxed-simd`), `11.84x RT` (`simd128`) | UTMOS **`+0.299`** vs. old `ws_voc12k` (`2.475`) / **`+0.296`** vs. old `voc11k` (`2.478`) |
+| **Arbo Nano Tiny** *(`2C s6k`)* | `882,678` (`0.88M`) | `1,210,380 B` (`1.21 MB`) / `898,093 B` (`0.898 MB`) | `1,066,400 B` (`1.07 MB`) / `967,835 B` (`0.968 MB`) | **`1.05 MB`** (`1,049,248 B` = `967,835 + 53,500 + 27,913`) | `23.77x RT` (`relaxed-simd`) | UTMOS **`+0.242`** vs. old Tiny (`2.369`) / **`+0.135`** vs. old 2B (`2.475`) |
 
-*Provenance:* Arbo Nano carries Apache-2.0 provenance credit to `Paradee-8M v1.1` and `Ekam/Libra-TTS`. `arboTTS` and `arbo-g2p` source code are MIT-licensed.
+### Honest Tradeoffs
+
+- **Plus (`2A s10k`)** gives the best naturalness in the browser line (`UTMOS 3.097`) and stays smaller than the previous `7.33 MB` br11 Plus release, while still trailing the `60.57 MB` FP32 22.05 kHz VITS voices (`Nina v3.0` `3.652`, `Omar v3.1` `3.241`) in UTMOS. On `ARBO-TTS-Bench-ID`, its `WER 4.28%` and `CER 0.87%` are lower than both VITS voices.
+- **Nano (`2B s8k`)** is the balanced default at `2.49 MB` cold browser payload (`UTMOS 2.774`). Compared with the previous 2B Wave 2 `voc11k` release, UTMOS rises by `+0.296` while WER moves slightly from `4.09%` to `4.31%` and CER moves from `0.66%` to `0.80%`.
+- **Tiny (`2C s6k`)** fits under `1 MB` br11 for model weights alone (`0.968 MB` `.pdn` / `0.898 MB` ONNX) and reaches `61.0x RT` on CPU (`23.77x RT` in WASM). Naturalness (`UTMOS 2.610`) and error rates (`WER 5.17%`, `CER 0.98%`) are noticeably worse than `Plus` and `Nano`.
+
+*Provenance:* Derived from `Paradee-8M v1.1` and `Ekam/Libra-TTS` (Apache-2.0). `arboTTS` and `arbo-g2p` source code are MIT-licensed.
 
 ---
 
@@ -78,8 +86,8 @@ Total cold browser payload (model + engine + G2P) is **`2.49 MB` br11** (`2,491,
 
 Both v3 voices ship as **FP32 ONNX (`60.57 MB` / `63,516,051 B`, `23.66M` params)** under **Apache-2.0**. They are trained from the Public Domain / CC0 base checkpoint `rhasspy/piper-checkpoints` `en/en_US/ljspeech/medium/lj-med_1000.ckpt` on dual-filtered Apache-2.0 bilingual Indonesian and ID-EN code-switching corpora.
 
-- **Nina v3.0 (`nina` / `nina-v3`)**: `arbotts_v3_nina_fp32.onnx` — [HuggingFace (`arbo-team/arbotts-nina-v3`)](https://huggingface.co/arbo-team/arbotts-nina-v3) • UTMOS `3.652 [3.610, 3.691]` • RTF `0.034` (4t CPU) • defaults: `speed=1.0`, `noise_scale=0.45`, `noise_w=0.65`.
-- **Omar v3.1 (`omar` / `omar-v3`)**: `arbotts_v3_omar_fp32.onnx` — [HuggingFace (`arbo-team/arbotts-omar-v3`)](https://huggingface.co/arbo-team/arbotts-omar-v3) • UTMOS `3.241 [3.199, 3.280]` • RTF `0.033` (4t CPU) • defaults: `speed=1.0`, `noise_scale=0.50`, `noise_w=0.70`.
+- **Nina v3.0 (`nina` / `nina-v3`)**: `arbotts_v3_nina_fp32.onnx` ([HuggingFace `arbo-team/arbotts-nina-v3`](https://huggingface.co/arbo-team/arbotts-nina-v3)) • UTMOS `3.652 [3.610, 3.691]` • RTF `0.034` (4t CPU) • defaults: `speed=1.0`, `noise_scale=0.45`, `noise_w=0.65`.
+- **Omar v3.1 (`omar` / `omar-v3`)**: `arbotts_v3_omar_fp32.onnx` ([HuggingFace `arbo-team/arbotts-omar-v3`](https://huggingface.co/arbo-team/arbotts-omar-v3)) • UTMOS `3.241 [3.199, 3.280]` • RTF `0.033` (4t CPU) • defaults: `speed=1.0`, `noise_scale=0.50`, `noise_w=0.70`.
 
 Verify downloaded weights against [SHA256SUMS.txt](SHA256SUMS.txt). Full training lineage is in [MODEL_CARD.md](MODEL_CARD.md).
 
@@ -97,9 +105,10 @@ Listen directly to active 24 kHz and 22.05 kHz WAV samples stored in `examples/a
 
 | Language | Voice / Prompt | Transcript | Audio |
 | :--- | :--- | :--- | :--- |
-| **ID** | **Arbo Nano Plus v2 (24 kHz, 7.33 MB br11)** *(Greeting, GPL-Free)* | *"Selamat pagi Indonesia. Ini suara Arbo Nano Plus versi dua, native 24 kilohertz, berjalan penuh di CPU dan browser tanpa espeak-ng."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v2_24k_greeting.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_plus_v2_24k_greeting.wav) |
-| **ID-EN** | **Arbo Nano Plus v2 (24 kHz, 7.33 MB br11)** *(Code-Switching, GPL-Free)* | *"Halo tim, model Arbo Nano Plus sudah tembus UTMOS 3 koma 05 dan WER 4 koma 29 persen. Kode siap di-review dan merge di GitHub."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v2_24k_bilingual.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_plus_v2_24k_bilingual.wav) |
-| **ID-EN** | **Arbo Nano 2B (24 kHz, 2.41 MB br11)** *(Browser Demo, GPL-Free)* | *"Halo, ini suara Arbo Nano ukuran 2,4 megabyte di browser, memakai WebAssembly 52 kilobyte dan mesin G2P mandiri."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_2b_24k_browser.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_2b_24k_browser.wav) |
+| **ID** | **Arbo Nano Plus v3 E2E (24 kHz, 4.78 MB br11)** *(Greeting, GPL-Free)* | *"Selamat pagi Indonesia. Ini suara Arbo Nano Plus versi tiga, native dua puluh empat kilohertz, berjalan penuh di CPU dan browser tanpa ketergantungan GPL."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v3_24k_greeting.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_plus_v3_24k_greeting.wav) |
+| **ID-EN** | **Arbo Nano Plus v3 E2E (24 kHz, 4.78 MB br11)** *(Code-Switching & UMKM, GPL-Free)* | *"Halo tim, pengajuan NIB, BPOM, dan KUR modal usaha sudah masuk pipeline review, dan siap di-deploy ke production hari ini."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_plus_v3_24k_bilingual.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_plus_v3_24k_bilingual.wav) |
+| **ID-EN** | **Arbo Nano v3 E2E (24 kHz, 2.41 MB br11)** *(Greeting, GPL-Free)* | *"Halo, ini suara Arbo Nano versi tiga, ukuran 2,4 megabyte di browser dengan WebAssembly dan mesin G2P mandiri."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_v3_24k_greeting.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_v3_24k_greeting.wav) |
+| **ID-EN** | **Arbo Nano Tiny v3 E2E (24 kHz, 0.968 MB br11)** *(Greeting, GPL-Free)* | *"Halo, ini suara Arbo Nano Tiny, hanya satu megabyte di browser, cepat dan ringan untuk perangkat Anda."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_arbo_nano_tiny_v3_24k_greeting.wav"></audio><br>[Play WAV](examples/audio/id_arbo_nano_tiny_v3_24k_greeting.wav) |
 | **ID-EN** | **Nina v3.0 FP32** *(Bilingual Code-Switching, Apache-2.0)* | *"Halo tim, kita meeting sore ini untuk bahas release ke production. Tolong review commit-nya sebelum merge ke branch utama, oke?"* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_v3_bilingual_demo.wav"></audio><br>[Play WAV](examples/audio/id_nina_v3_bilingual_demo.wav) |
 | **ID** | **Nina v3.0 FP32** *(Greeting, Apache-2.0)* | *"Selamat pagi Indonesia. ArboTTS versi tiga kini hadir dengan suara Nina bilingual dua puluh dua kilohertz yang jernih, alami, dan berjalan penuh di CPU."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_nina_v3_greeting.wav"></audio><br>[Play WAV](examples/audio/id_nina_v3_greeting.wav) |
 | **ID** | **Omar 22.05 kHz FP32** *(Greeting)* | *"Selamat pagi Indonesia. ArboTTS kini hadir dengan suara Omar dua puluh dua kilohertz yang tegas, jernih, dan berjalan penuh di CPU."* | <audio controls src="https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/main/examples/audio/id_omar_22k_fp32_greeting.wav"></audio><br>[Play WAV](examples/audio/id_omar_22k_fp32_greeting.wav) |
@@ -200,7 +209,8 @@ arbotts "Hello world, bilingual English speech on a microcontroller." --tier mcu
 
 For native 22.05 kHz tiers (`nina`, `omar`), ArboTTS normalizes text and resolves Indonesian e-pepet vs. e-taling pronunciation before synthesis:
 
-- **`arbotts.frontend.normalizer`** (`normalize_id_text`, `normalize_id_loanwords`): expands Rupiah amounts (`Rp 750.000`), percentages (`50%`), clock times (`09:30`, `pukul 14.00`), versions (`v2.7.1`), ordinals (`ke-2`), negative numbers (`-5`), phone numbers (`0812-3456-7890`), domain suffixes (`.id`, `.com`), acronyms (`API`, `OTP`, `QR`, `PDF`, `WIB`, `ISBN`, `WA`), and common tech loanwords (`email`, `website`, `invoice`, `dashboard`, `update`, `support`).
+- **`arbotts.frontend.normalizer`** (`normalize_id_text`, `normalize_id_loanwords`): expands Rupiah amounts (`Rp 750.000`), percentages (`50%`), clock times (`09:30`, `pukul 14.00`), versions (`v2.7.1`), ordinals (`ke-2`), negative numbers (`-5`), phone numbers (`0812-3456-7890`), domain suffixes (`.id`, `.com`), acronyms (`API`, `OTP`, `QR`, `PDF`, `WIB`, `ISBN`, `WA`, `NIB`, `KUR`, `PIRT`, `BPOM`, `SNI`), and common tech loanwords (`email`, `website`, `invoice`, `dashboard`, `update`, `support`).
+- **`arbotts.frontend.en_lexicon`**: protects common Indonesian words including `modal` from being promoted to English G2P during bilingual code-switching.
 - **`arbotts.frontend.lexicon`** (`resolve_indonesian_phonemes`, `PEPET_ROOTS`, `OPEN_E_EXCEPTIONS`): corrects `espeak-ng` between e-pepet `/ə/` (`rendam`, `merendam`, `teman`, `sepeda`) and word-final open e-taling `/e/` (`sate`, `kafe`, `tempe`), while preserving silent-e loanwords (`website`, `invoice`, `code`).
 
 ```python
@@ -224,13 +234,13 @@ arbotts serve --port 8000
 
 Open `http://localhost:8000`. Available routes:
 
-- `GET /` — Web UI Studio
-- `GET /health` — server health check
-- `GET /v1/speakers` — speaker profiles
-- `GET /v1/tiers` — available model tiers
-- `POST /v1/audio/speech` — OpenAI-compatible synthesis endpoint
-- `POST /v1/audio/clone` — reference-audio voice cloning endpoint
-- `GET /v1/audition/list` — audition sample list
+- `GET /` (Web UI Studio)
+- `GET /health` (server health check)
+- `GET /v1/speakers` (speaker profiles)
+- `GET /v1/tiers` (available model tiers)
+- `POST /v1/audio/speech` (OpenAI-compatible synthesis endpoint)
+- `POST /v1/audio/clone` (reference-audio voice cloning endpoint)
+- `GET /v1/audition/list` (audition sample list)
 
 ```bash
 curl http://localhost:8000/v1/audio/speech \
@@ -280,7 +290,7 @@ arboTTS/
 See [MODEL_CARD.md](MODEL_CARD.md) for full provenance and [SHA256SUMS.txt](SHA256SUMS.txt) for checksums:
 
 - **Source Code (`arbotts/`, `arbo-g2p`)**: [MIT License](LICENSE).
-- **Arbo Nano Models**: Apache-2.0 provenance credit to `Paradee-8M v1.1` and `Ekam/Libra-TTS`; GPL-free browser stack with zero `espeak-ng`.
+- **Arbo Nano Sam v3 End-to-End Models**: Derived from `Paradee-8M v1.1` and `Ekam/Libra-TTS` (Apache-2.0); GPL-free browser stack with zero `espeak-ng`.
 - **Nina v3.0 & Omar v3.1 Weights (FP32 `60.57 MB`)**: **Apache-2.0** (CC0 base `en/en_US/ljspeech/medium/lj-med_1000.ckpt` + Apache-2.0 bilingual corpora). Mirrors: [arbo-team/arbotts-nina-v3](https://huggingface.co/arbo-team/arbotts-nina-v3), [arbo-team/arbotts-omar-v3](https://huggingface.co/arbo-team/arbotts-omar-v3).
 - **Legacy v2.6 Nina & v2.7 Omar Weights**: **CC BY-NC-SA 4.0** (Non-Commercial).
 - **External Python Phonemizer (`espeak-ng`)**: **GPL-3.0**, used only as an optional external runtime dependency for the 22.05 kHz VITS tiers.
@@ -289,7 +299,7 @@ Maintained by [ARBO-TEAM](https://github.com/ARBO-TEAM).
 
 ---
 
-<details><summary>Legacy & Archive Tiers (v1, v2.x, Kokoro, Studio Clone)</summary>
+<details><summary>Legacy & Archive Tiers (v1, v2.x, Wave 2 Arbo Nano, Kokoro, Studio Clone)</summary>
 
 These earlier tiers remain in the repository for compatibility and historical reference. No files or audio assets have been removed.
 
@@ -297,6 +307,8 @@ These earlier tiers remain in the repository for compatibility and historical re
 
 | Tier | Model File | Size | Params | Notes & License |
 | :--- | :--- | :--- | :--- | :--- |
+| **Arbo Nano Plus v2** *(Wave 2 `s11k`)* | `arbo_nano_sam_plus_w2_ws11k_int8.onnx` | `8.09 MB` ONNX / `7.33 MB` br11 `.pdn` | `7.33M` | Superseded by Sam v3 E2E `2A s10k`; UTMOS `3.046`, WER `4.29%`, CER `0.80%` |
+| **Arbo Nano 2B** *(Wave 2 `voc11k`)* | `arbo_nano_sam_2b_w2_ws11k_int8.onnx` | `2.71 MB` ONNX / `2.41 MB` br11 `.pdn` | `2.24M` | Superseded by Sam v3 E2E `2B s8k`; UTMOS `2.478`, WER `4.09%`, CER `0.66%` |
 | **Standard v1** *(CLI default)* | `arbotts_v1.onnx` | `60.57 MB` | `23.66M` | VITS base (Hidden 192, Filter 768, 6 layers, ResBlock1), 22.05 kHz |
 | **Small v1** | `arbotts_small.onnx` | `31.29 MB` | `8.39M` | Distilled VITS (Hidden 128, Filter 512, 4 layers, ResBlock2), 22.05 kHz |
 | **Tiny** *(Roadmap)* | `arbotts_tiny.onnx` | `~12.8 MB` | `~3.65M` | Planned VITS (Hidden 96, Filter 256, 3 layers, ResBlock2) |
@@ -340,6 +352,7 @@ curl -X POST http://localhost:8000/v1/audio/clone \
 
 All existing WAV files remain in `examples/audio/`:
 
+- Arbo Nano Wave 2 legacy: [id_arbo_nano_plus_v2_24k_greeting.wav](examples/audio/id_arbo_nano_plus_v2_24k_greeting.wav), [id_arbo_nano_plus_v2_24k_bilingual.wav](examples/audio/id_arbo_nano_plus_v2_24k_bilingual.wav), [id_arbo_nano_2b_24k_browser.wav](examples/audio/id_arbo_nano_2b_24k_browser.wav)
 - Nina 22.05 kHz legacy: [id_nina_22k_fp32_greeting.wav](examples/audio/id_nina_22k_fp32_greeting.wav), [id_nina_22k_fp32_news.wav](examples/audio/id_nina_22k_fp32_news.wav), [id_nina_22k_int8_summary.wav](examples/audio/id_nina_22k_int8_summary.wav)
 - Omar 22.05 kHz INT8 legacy: [id_omar_22k_int8_summary.wav](examples/audio/id_omar_22k_int8_summary.wav)
 - Standard v1 samples: [id_halo_pagi.wav](examples/audio/id_halo_pagi.wav), [id_berita_pasar.wav](examples/audio/id_berita_pasar.wav), [en_good_morning.wav](examples/audio/en_good_morning.wav), [en_lightweight.wav](examples/audio/en_lightweight.wav)
@@ -351,5 +364,6 @@ All existing WAV files remain in `examples/audio/`:
 - **v2.3–v2.5:** Kokoro ONNX 24 kHz tier and MCU Bilingual INT8 C99 (`1.55 MB`).
 - **v2.6–v2.7:** Legacy Nina and Omar 22.05 kHz VITS tiers (`CC BY-NC-SA 4.0`) plus Indonesian normalizer.
 - **v3.0–v3.1:** Commercial-Clean Apache-2.0 Nina v3.0 and Omar v3.1 FP32 weights verified on `ARBO-TTS-Bench-ID`.
+- **Sam v3 End-to-End:** Single-graph `ParadeeE2E` trio (`Plus` `2A s10k`, `Nano` `2B s8k`, `Tiny` `2C s6k`) removing the `log_mel` + `mel_adapter` bottleneck.
 
 </details>

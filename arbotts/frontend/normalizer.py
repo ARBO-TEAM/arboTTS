@@ -155,6 +155,11 @@ _ID_ACRONYM_MAP: dict[str, str] = {
     "PIN": "pin",
     "KPU": "ka pe u",
     "TNI": "te en i",
+    "NIB": "en i be",
+    "KUR": "kur",
+    "PIRT": "pe i er te",
+    "BPOM": "be pe o em",
+    "SNI": "es en i",
 }
 _ID_ACRONYM_RE = re.compile(
     r"\b(" + "|".join(sorted(_ID_ACRONYM_MAP, key=len, reverse=True)) + r")\b"

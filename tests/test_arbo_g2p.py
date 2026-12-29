@@ -158,6 +158,30 @@ def test_arbo_g2p_id_acronym_and_domain_keep_id_phonology():
     assert arbo_g2p.text_to_input_ids("pukul 09:30 WIB di kemenkes.go.id", lang="id", strict=True)[0] == 0
 
 
+def test_arbo_g2p_umkm_acronyms_and_modal():
+    expected = {
+        "UMKM": "u em ka em",
+        "QRIS": "kris",
+        "COD": "ʧe o de",
+        "HAKI": "haki",
+        "NPWP": "en pe we pe",
+        "KTP": "ka te pe",
+        "BPJS": "be pe ʤe es",
+        "NIB": "en i be",
+        "KUR": "kur",
+        "PIRT": "pe i er te",
+        "BPOM": "be pe o em",
+        "SNI": "es en i",
+        "modal": "modal",
+        "modal usaha kecil": "modal usaha kəʧil",
+    }
+    for term, want in expected.items():
+        got = arbo_g2p.text_to_ipa(term, lang="id")
+        assert got == want, f"{term!r}: got {got!r}, want {want!r}"
+        ids = arbo_g2p.text_to_input_ids(term, lang="id", strict=True)
+        assert ids[0] == 0 and ids[-1] == 0
+
+
 def test_arbo_g2p_tech_loanwords_and_acronyms():
     expected = {
         "thread": "θɹɛd",
