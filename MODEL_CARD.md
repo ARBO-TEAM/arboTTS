@@ -54,10 +54,10 @@ All Arbo Nano models emit **native 24 kHz mono** audio and run with the MIT-lice
 | Tier | Artifacts | Params | Size (ONNX / `.pdn` v1) | Speed | `ARBO-TTS-Bench-ID` (120 utts, Whisper large-v3-turbo) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Arbo Nano Plus** (Sam, Stage 2A v1 MP-INT8) | `paradee_sam_2a_mp_int8.onnx`, `paradee_sam_2a_mp_int8.pdn` | 7.33M | `8.09 MB` ONNX / `8.08 MB` raw (`8,084,944 B`), **`7.35 MB` br11** (`7,346,649 B`) | `41.0x RT` (`RTF 0.0244`, 1-thread CPU ORT) | UTMOS `2.841`, WER `4.12%`, CER `0.76%`, DSP Pass `100.0%` (120/120) | Ready (local artifacts) |
-| **Arbo Nano** (Sam, Stage 2B MP-INT8) | `arbo_nano_sam_2b_int8.onnx`, `arbo_nano_sam_2b_int8.pdn` | 2.24M | `2.71 MB` ONNX / `2.64 MB` raw (`2,644,640 B`), **`2.42 MB` br11** (`2,422,873 B`) | `49.3x RT` (`RTF 0.0203`, 1-thread CPU ORT); `11.45x RT` (`RTF 0.0874`, Node v24 1-thread WASM relaxed-simd) | UTMOS `2.142`, WER `4.77%`, CER `0.87%`, DSP Pass `100.0%` (120/120) | Ready (local artifacts) |
+| **Arbo Nano** (Sam, Stage 2B step 12,000 MP-INT8) | `arbo_nano_sam_2b_int8.onnx` (local: `arbo_nano_sam_2b_12k_int8.onnx`), `arbo_nano_sam_2b_12k_int8.pdn` | 2.24M | `2.71 MB` ONNX / `2.64 MB` raw (`2,644,640 B`), **`2.42 MB` br11** (`2,418,668 B`) | `49.4x RT` (`RTF 0.0202`, 1-thread CPU ORT); `8.97x RT` (Node v24 1-thread WASM relaxed-simd, 8.15s in 909.1 ms) | UTMOS `2.317`, WER `5.05%`, CER `0.84%`, DSP Pass `100.0%` (120/120) | Ready (local artifacts) |
 | **Arbo Nano Tiny** (Stage 2C) | TBD | TBD | `< 1 MB` br11 target | TBD | TBD | Coming Soon (not yet trained/released) |
 
-- **GPL-Free Browser Stack Payload:** `arbo-g2p` JS (`19.0 kB` br11, `1,080/1,080` parity test, zero `espeak-ng`) + `arbo_wasm` (`52.0 kB` br11 relaxed-simd / `52.1 kB` br11 simd128) + `arbo-nano-sam` `.pdn` (`2.42 MB` br11) = **`2.49 MB` br11** cold model + engine + G2P payload.
+- **GPL-Free Browser Stack Payload:** `arbo-g2p` JS (`19.7 kB` br11 / `19,680 B`, `1,080/1,080` parity test, zero `espeak-ng`) + `arbo_wasm` (`52.0 kB` br11 relaxed-simd / `52.1 kB` br11 simd128) + `arbo-nano-sam` `.pdn` (`2.42 MB` br11 / `2,418,668 B`) = **`2.49 MB` br11** (`2,491,623 B`) cold model + engine + G2P payload.
 - **Provenance & Licensing:** Distilled/fine-tuned with Apache-2.0 provenance from `Paradee-8M v1.1` and `Ekam/Libra-TTS` audio data; `arboTTS` and `arbo-g2p` source code are MIT-licensed.
 
 ### Legacy Non-Commercial Tiers (`CC BY-NC-SA 4.0`)
@@ -88,6 +88,17 @@ Evaluated on the full `120/120` utterance suite from [ARBO-TTS-Bench-ID](https:/
 | **`ArboTTS-v3.1-Omar-FP32`** *(`ep1085`, v3.1.0 frontend)* | **Apache-2.0** | **3.241 [3.199, 3.280]** | **20.53%** | **5.15%** | **100.0%** | **0.0%** | **0.033** |
 | `ArboTTS-v2.6-Nina-FP32` *(Legacy)* | CC BY-NC-SA 4.0 | 3.373 [3.336, 3.413] | 18.52% | 4.68% | 100.0% | 0.0% | 0.034 |
 | `ArboTTS-v2.7-Omar-FP32` *(Legacy)* | CC BY-NC-SA 4.0 | 3.019 [2.968, 3.073] | 24.44% | 6.40% | 100.0% | 0.0% | 0.037 |
+
+### Fair Apples-to-Apples Comparison (`faster-whisper large-v3-turbo`, 120/120)
+
+All four models below were scored with the same `faster-whisper large-v3-turbo` ASR evaluator and SpeechMOS `utmos22_strong` on `ARBO-TTS-Bench-ID` (120/120):
+
+| Model | Size / Format | Sample Rate / Threads | UTMOS | WER | CER | DSP Pass | RTF (CPU) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`ArboTTS-v3.0-Nina-FP32`** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.652** | 6.68% | 1.35% | 100.0% | 0.034 |
+| **`ArboTTS-v3.1-Omar-FP32`** | `60.57 MB` | `22.05 kHz`, 4t CPU | **3.241** | 9.13% | 1.98% | 100.0% | 0.033 |
+| **`Arbo Nano Plus`** (MP-INT8) | `7.35 MB` br11 / `8.09 MB` ONNX | `24 kHz`, 1t CPU | **2.841** | **4.12%** | **0.76%** | 100.0% | 0.024 |
+| **`Arbo Nano`** (2B step 12k, MP-INT8) | `2.42 MB` br11 / `2.71 MB` ONNX | `24 kHz`, 1t CPU | **2.317** | 5.05% | 0.84% | 100.0% | **0.020** |
 
 ## 4. Runtime Dependencies and Compliance Notes
 
