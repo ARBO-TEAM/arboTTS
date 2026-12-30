@@ -37,16 +37,16 @@ EXPECTED_V3_OMAR_ONNX_SHA256 = "1EEDC8ADF9C65F6847A76E73B27C96D8C5C4377BD1E174DF
 EXPECTED_V3_OMAR_JSON_SHA256 = "5769B555C62BB40F27E24FFFBDA7F2EF87755C5CF4791ED2C343B9CA8FD2959D"
 
 
-def test_package_version_is_3_2_0():
-    assert arbotts.__version__ == "3.2.0"
+def test_package_version_is_3_3_0():
+    assert arbotts.__version__ == "3.3.0"
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "3.2.0"' in pyproject
+    assert 'version = "3.3.0"' in pyproject
 
     pytest.importorskip("fastapi")
     from arbotts import server
 
-    assert server.app.version == "3.2.0"
-    assert server.health() == {"status": "ok", "version": "3.2.0"}
+    assert server.app.version == "3.3.0"
+    assert server.health() == {"status": "ok", "version": "3.3.0"}
 
 
 def test_omar_v3_config_valid_loadable_and_hash_matches():
